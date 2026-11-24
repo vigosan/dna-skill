@@ -2,20 +2,20 @@
 
 Legend: ✅ implemented · 🧪 prototype (mock data, labelled) · 📋 planned
 
-Current state: **Phase 0 complete, awaiting approval. No application code exists.**
+Current state: **Phase 1 in progress.** Landing page done as a prototype; no real analysis, auth or persistence exists yet.
 
 ## Phase 0: planning ✅ (docs only)
 - Spec reviewed; Agent Skills spec validated (2026-11-24)
 - Architecture, DNA schema, engine pipeline, registry, security, theming documented
 
-## Phase 1: product prototype 📋
+## Phase 1: product prototype 🧪 (in progress)
 Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled “Example”.
 
 | Step | Done when |
 |---|---|
-| Scaffold Next.js + Tailwind v4 + Vitest + Playwright, theme tokens, Geist | `pnpm build`, `pnpm test`, `pnpm lint` green; dark/light/system toggle with no flash |
-| Deterministic fingerprint (`features/fingerprint`) | Unit tests: same seed → identical paths; different seeds → different paths; reduced motion respected |
-| Landing (hero, demo profile, how it works, skills preview, examples, footer) | Playwright screenshots desktop + mobile × dark + light, compared against `01-landing.png` |
+| ✅ Scaffold Next.js + Tailwind v4 + Vitest + Playwright, theme tokens, Geist | `pnpm build`, `pnpm test`, `pnpm lint` green; dark/light/system toggle with no flash |
+| ✅ Deterministic fingerprint (`features/fingerprint`) | Unit tests: same seed → identical paths; different seeds → different paths; reduced motion respected |
+| 🧪 Landing (hero, demo profile, how it works, skills preview, examples, footer). The form validates usernames and says live analysis is not open; Sign in is disabled (“Soon”); Docs/Privacy/Terms links are omitted until those pages exist | Playwright screenshots desktop + mobile × dark + light, compared against `01-landing.png` |
 | Analysis screen (driven by a fake job state machine) | Every stage/error state renderable: invalid user, empty profile, rate limit, insufficient evidence, network failure |
 | Result / profile page, skills page, card templates (`next/og`), dashboard shell | Screenshots match mockups 03–06 in both themes |
 
