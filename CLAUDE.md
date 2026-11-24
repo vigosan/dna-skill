@@ -24,7 +24,8 @@ Before writing Next.js code, read the matching page in `node_modules/next/dist/d
 ## Design
 
 - Visual source of truth: `docs/design/mockups/*.png` (SVGs are editable references). Tokens: `docs/design/DESIGN-TOKENS.json` + `docs/design/THEMES.md`.
-- Light and dark themes via semantic CSS variables only; no hex values in components.
+- Monochrome (black and white), overriding the violet in the mockups. Light and dark themes via semantic CSS variables only; no hex values in components.
+- Motion rules live in `docs/design/THEMES.md`; always ship the reduced-motion variant.
 - Implement a page, capture Playwright screenshots (desktop + mobile × dark + light), compare with the mockup, refine.
 - The fingerprint is deterministic SVG from `features/fingerprint`; respect `prefers-reduced-motion`.
 
