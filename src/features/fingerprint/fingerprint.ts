@@ -54,7 +54,8 @@ export function sampleRings(seed: string, options: FingerprintOptions = {}): num
     const scale = CORE_SCALE + (1 - CORE_SCALE) * t;
     return Array.from({ length: samples }, (_, i) => {
       const angle = angleAt(i, samples);
-      const distortion = (1 - t) * core(angle) + t * outer(angle);
+      const outerWeight = 1 - (1 - t) ** 2;
+      const distortion = (1 - outerWeight) * core(angle) + outerWeight * outer(angle);
       return (scale * (1 + distortion)) / MAX_DISTORTION;
     });
   });

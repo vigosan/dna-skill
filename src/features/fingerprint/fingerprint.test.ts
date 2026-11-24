@@ -31,6 +31,19 @@ describe("createFingerprint", () => {
     }
   });
 
+  it.each(["octocat", "torvalds", "exampledev", "devdna:hero"])(
+    "keeps ring spacing even for %s so lines never bunch into a moiré at small sizes",
+    (seed) => {
+      const rings = sampleRings(seed, { rings: 30, samples: 180 });
+      const averageGap = (rings.at(-1)![0] - rings[0][0]) / (rings.length - 1);
+      for (let i = 0; i < rings.length - 1; i++) {
+        rings[i].forEach((radius, angleIndex) => {
+          expect(rings[i + 1][angleIndex] - radius).toBeGreaterThan(averageGap * 0.5);
+        });
+      }
+    },
+  );
+
   it("stays within the view box so cards and avatars never clip the mark", () => {
     const size = 400;
     const { rings } = createFingerprint("bounds", { size });
