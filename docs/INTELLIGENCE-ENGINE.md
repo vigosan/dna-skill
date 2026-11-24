@@ -1,0 +1,125 @@
+# Intelligence engine
+
+> Status: **planned** (Phase 0). Nothing below is implemented yet.
+
+The engine turns a GitHub account into a validated [Developer DNA](./DEVELOPER-DNA.md). It is plain TypeScript in `src/features/analysis/*`, with no dependency on Next.js, the database or a specific AI provider. Each stage is a pure-ish function with typed input/output, so it can be unit-tested with recorded GitHub fixtures.
+
+**Rule of thumb: deterministic first, LLM last.** Detecting “uses Vitest” never needs an LLM. The LLM is only used to *interpret* evidence already collected (naming conventions, error-handling style, architectural intent) and to write prose, and its output is validated against the evidence.
+
+## Pipeline
+
+```
+A. Collect ─► B. Detect (deterministic) ─► C. Interpret (LLM, bounded) ─► D. Assemble DNA ─► E. Classify archetype ─► F. Match & generate skills
+   GitHub         signals + evidence          patterns + uncertainties       Zod-validated       rules, no LLM            registry templates + LLM
+```
+
+Each stage writes its status to `analysis_jobs.stage`, and the analysis screen shows that real status. Partial results (repos found, technologies) are shown as soon as their stage completes.
+
+| UI stage | Engine stage |
+|---|---|
+| Discovering repositories | A1 |
+| Mapping technologies | A2 + B |
+| Identifying engineering patterns | C |
+| Matching relevant skills | E + F1 |
+| Generating your Developer DNA | D |
+| Creating your personalized skills | F2 |
+
+## A. Collection (GitHub, read-only)
+
+All calls go through one `GitHubClient` (Octokit + ETag cache + rate-limit accounting). Public analysis uses an installation token of DevDNA's own GitHub App (authenticated GraphQL; 5,000 req/h instead of 60), never a personal token.
+
+**A1. Repository selection**, one GraphQL query:
+- Profile metadata, owned repos plus repos contributed to (`contributionsCollection`, `repositoriesContributedTo`).
+- Per repo: `isFork`, `isArchived`, `isTemplate`, stars, `pushedAt`, primary language, languages by bytes, default branch HEAD SHA, description, topics.
+- Ranking: own commits in the last 24 months (weighted by recency) > stars. Keep the **top 12** (configurable `ANALYSIS_MAX_REPOS`).
+- Excluded and why (forks without own commits, archived > 3y, empty) → `scope.reposExcluded`.
+
+**A2. Repository snapshot**, per selected repo, cached by `(repo, headSha)`:
+- `git/trees/{sha}?recursive=1` → path list only (structure signals, no contents).
+- Fetch only an **allowlist** of files, each truncated to 16 KB: manifests (`package.json`, `pyproject.toml`, `Gemfile`, `go.mod`, `Cargo.toml`, `composer.json`…), tool configs (`tsconfig`, `eslint`, `biome`, `vitest`/`jest`/`playwright` configs, `tailwind`, `drizzle`/`prisma` schema paths), `Dockerfile`, `docker-compose*`, `.github/workflows/*.yml`, `Makefile`, README (first 8 KB), `ARCHITECTURE.md`/`docs/adr/*` (titles + first section), agent files (`CLAUDE.md`, `AGENTS.md`, `.cursor/rules`, `SKILL.md`).
+- Up to **6 representative source files** per repo, chosen by heuristics (entry points, a component, a route/handler, a test). Size caps; no generated, vendored, minified, lockfile or binary paths (deny-list + `linguist-generated` attributes).
+- **Attribution data**: commit counts by author on the default branch (`/stats/contributors`, falls back to sampled commit list), user's merged PRs and review comments in the window (GraphQL, capped at 50 each, metadata + first 500 chars of review bodies).
+
+Every fetched text goes through the **secret scanner** before it is stored or sent anywhere (see [SECURITY.md](./SECURITY.md)). Raw file contents are kept only in the job's working cache (TTL 24 h), never in the DNA.
+
+## B. Deterministic detection
+
+A rule engine maps raw facts to `Evidence` items. Rules are data (`src/features/analysis/detectors/*.ts`), for example:
+
+```ts
+{ signal: "dep:vitest", category: "testing", match: deps("vitest"), describe: "Uses Vitest as test runner" }
+{ signal: "test:colocated", category: "testing", match: paths(/\.test\.[jt]sx?$/, { nextToSource: true }), describe: "Co-locates tests with source files" }
+{ signal: "ci:gha-test", category: "workflow", match: workflowRuns(/test|vitest|jest|pytest/), describe: "Runs tests in GitHub Actions" }
+```
+
+Output: `Evidence[]` with `sources` and `attribution` set from A2. Technologies are aggregated across repos into `Technology` with `repoCount`, `firstSeen`, `lastSeen`. **Confidence bands are computed here**, from counts, not by the LLM.
+
+This stage covers languages, frameworks, databases, test tooling, CI/CD, containerisation, deployment targets, linting/formatting, monorepo tooling, and presence of agent instructions. In practice it's most of what the card and archetype need, at zero LLM cost.
+
+## C. LLM interpretation (bounded)
+
+Only for questions rules can't answer: naming conventions, error-handling strategy, component/module boundaries, API style, documentation habits, review priorities (from review comments), stated principles (from existing CLAUDE.md/AGENTS.md).
+
+- **Input:** a compact, per-repo *evidence pack*: detected signals, directory outline (depth ≤ 3), the ≤ 6 sampled files, the user's review comments, agent instructions. Content is wrapped in delimiters and labelled as untrusted data (see prompt-injection defences in SECURITY.md).
+- **One call per repo** (parallel, small/fast model), then **one synthesis call** across repos (stronger model) that merges, deduplicates and assigns `Pattern` + `Uncertainty`.
+- **Output:** structured via the AI SDK's `generateObject` with a Zod schema. Every pattern must cite `evidenceIds` that exist in stage B or reference a `SourceRef` from the pack. Post-validation drops anything that cites unknown ids or attributions below `contributor`.
+- LLM-only patterns start at `confidence: "low"`, `provenance: "inferred"`; they reach `medium` only if repeated in ≥ 2 attributable repos.
+- **Token budget** per analysis (`ANALYSIS_TOKEN_BUDGET`, default 120k input). Evidence packs are trimmed lowest-priority first when over budget.
+
+Provider abstraction: Vercel AI SDK with model ids as `provider/model` strings via AI Gateway (`ai/providers.ts` maps roles → model ids: `extract`, `synthesize`, `write`). Switching providers is a config change.
+
+## D. Assemble DNA
+
+Merge B + C into `DeveloperDNA`, compute `scope.limitations` (e.g. “Only public repositories”, “3 of 12 repos had < 10 own commits”, “No test files found”), validate with Zod, compute `fingerprintSeed`. Failure to validate fails the job loudly. We never silently fill gaps.
+
+## E. Archetype classification (no LLM)
+
+Each archetype in `src/features/archetypes/catalog.ts` declares transparent criteria over DNA features:
+
+```ts
+{
+  id: "automation-wizard",
+  name: "The Automation Wizard",
+  criteria: [
+    { id: "ci-everywhere", describe: "CI workflows in most attributable repos", test: f => f.share("ci:*") >= 0.6 },
+    { id: "scripts", describe: "Makefiles, task runners or bots", test: f => f.repos("tool:make|tool:just|bot:*") >= 2 },
+  ],
+  minMatched: 2,
+}
+```
+
+Score = number of matched criteria weighted by the evidence confidence. Highest wins; ties broken by a fixed archetype order. The profile shows **which criteria matched, with links to evidence**: that's the “why”. If nothing meets `minMatched`, the result is **The Full Stack Explorer** with an explicit “not enough evidence for a more specific archetype” note. Owners can override after claiming (`overriddenByUser: true`).
+
+## F. Skill matching and generation
+
+See [SKILL-REGISTRY.md](./SKILL-REGISTRY.md). In short:
+1. **Match:** each registry entry declares required signals and a minimum confidence. Entries that don't meet them are marked `insufficient-evidence` and are not generated.
+2. **Generate:** template base instructions + personalisation slots filled from patterns/preferences. The LLM writes the personalised section, constrained to cited evidence ids.
+3. **Validate:** spec validator (frontmatter, name ↔ dir, < 500 lines), the “actionable, not descriptive” linter, secret scan, private-data leak check.
+
+## Caching and incremental analysis
+
+| Cache | Key | TTL |
+|---|---|---|
+| GitHub responses | URL + ETag | conditional requests (304s are free of rate limit) |
+| Repo snapshot + stage B evidence | `repo@headSha` + `DETECTOR_VERSION` | until HEAD changes |
+| Stage C per-repo interpretation | `repo@headSha` + evidence-pack hash + `PROMPT_VERSION` + model id | until any part changes |
+| Whole analysis | `username` + sorted `repo@headSha[]` + config hash | returns existing DNA version, no new job |
+
+Re-analysing an unchanged account costs zero LLM tokens. Concurrent requests for the same username join the running job (dedup on the job key).
+
+## Cost model (to be measured, not promised)
+
+- Stages A, B, D, E: GitHub API calls only (~40–80 requests for 12 repos, cached).
+- Stage C: ≤ 12 small-model calls + 1 synthesis call, bounded by the token budget.
+- Stage F: one write call per generated skill (typically 2–5).
+- Every LLM call records tokens and cost on `analysis_jobs`; a global daily cap (`AI_DAILY_SPEND_LIMIT_USD`) makes new jobs fail fast with a clear “we're over capacity today” message instead of overspending.
+
+The target is **≤ $0.10 per fresh analysis**. It gets validated in Phase 2 with real runs before launch.
+
+## Testing the engine
+
+- Recorded GitHub fixtures (sanitised JSON) for ~10 real public accounts of different shapes: polyglot, single-repo, mostly forks, empty, org-heavy, huge monorepo.
+- Unit tests per detector rule and per archetype criterion.
+- Stage C tested with a fake model returning fixed objects (validation, budget trimming, dropping of uncited claims).
+- A small **golden set** with human-reviewed expected DNA highlights, run on prompt/model changes.

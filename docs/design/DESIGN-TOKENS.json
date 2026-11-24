@@ -1,0 +1,25 @@
+{
+  "colors": {
+    "background": "#09090B",
+    "surface": "#18181B",
+    "border": "#27272A",
+    "text": "#FAFAFA",
+    "muted": "#A1A1AA",
+    "accent": "#A78BFA"
+  },
+  "font": {
+    "sans": "Geist, sans-serif",
+    "mono": "Geist Mono, monospace"
+  },
+  "radius": 12,
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64
+  ]
+}

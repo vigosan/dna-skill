@@ -1,0 +1,32 @@
+# Roadmap
+
+Legend: ✅ implemented · 🧪 prototype (mock data, labelled) · 📋 planned
+
+Current state: **Phase 0 complete, awaiting approval. No application code exists.**
+
+## Phase 0: planning ✅ (docs only)
+- Spec reviewed; Agent Skills spec validated (2026-11-24)
+- Architecture, DNA schema, engine pipeline, registry, security, theming documented
+
+## Phase 1: product prototype 📋
+Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled “Example”.
+
+| Step | Done when |
+|---|---|
+| Scaffold Next.js + Tailwind v4 + Vitest + Playwright, theme tokens, Geist | `pnpm build`, `pnpm test`, `pnpm lint` green; dark/light/system toggle with no flash |
+| Deterministic fingerprint (`features/fingerprint`) | Unit tests: same seed → identical paths; different seeds → different paths; reduced motion respected |
+| Landing (hero, demo profile, how it works, skills preview, examples, footer) | Playwright screenshots desktop + mobile × dark + light, compared against `01-landing.png` |
+| Analysis screen (driven by a fake job state machine) | Every stage/error state renderable: invalid user, empty profile, rate limit, insufficient evidence, network failure |
+| Result / profile page, skills page, card templates (`next/og`), dashboard shell | Screenshots match mockups 03–06 in both themes |
+
+## Phase 2: real intelligence engine 📋
+GitHub collection → detectors → LLM interpretation → DNA assembly → archetypes → skill matching/generation, with recorded fixtures, the golden set and the behavioural eval. **Done when** a real username produces a validated DNA and at least one spec-valid skill, with per-analysis cost measured.
+
+## Phase 3: persistence and sharing 📋
+Neon + Drizzle, Auth.js via GitHub App, claim/publish, card + badge endpoints, ZIP downloads, analytics events, privacy controls, data deletion.
+
+## Phase 4: production readiness 📋
+Security checklist (SECURITY.md), accessibility audit, performance, spend caps, error handling, deployment docs, Show HN.
+
+## After MVP (designed for, not built)
+Living Skills (webhooks, incremental analysis, proposed updates) · developer interview · explore + comparisons · private repo analysis (Pro) · Teams · Marketplace · CLI (`npx devdna …`, name availability to check) · GitLab.
