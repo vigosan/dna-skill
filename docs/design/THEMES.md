@@ -12,6 +12,7 @@ Dark is the brand default and matches the mockups. Light is derived from the sam
 | `--accent` | `#A78BFA` | `#7C3AED` | Links, labels, active stage, logo |
 | `--accent-fg` | `#09090B` | `#FFFFFF` | Text on accent buttons |
 | `--success` | `#86EFAC` | `#15803D` | Completed stages, “connected” |
+| `--danger` | `#F87171` | `#DC2626` | Validation and error messages |
 | `--fp-stroke` | `#A78BFA` @ 70% | `#7C3AED` @ 55% | Fingerprint rings |
 
 Contrast checks (WCAG 2.x, normal text needs ≥ 4.5:1):
@@ -23,6 +24,7 @@ Contrast checks (WCAG 2.x, normal text needs ≥ 4.5:1):
 | accent / bg | 7.3:1 | 5.7:1 |
 | accent-fg / accent (button) | 7.3:1 | 5.7:1 |
 | success / bg | 14.2:1 | 5.0:1 |
+| danger / bg | 7.2:1 | 4.8:1 |
 | muted / surface | 6.9:1 | 7.0:1 |
 
 Why not reuse `#A78BFA` in light mode: on white it is about 2.7:1, which fails for text and buttons. Muted `#A1A1AA` on white is 2.6:1 and fails for the same reason.

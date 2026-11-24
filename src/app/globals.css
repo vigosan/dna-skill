@@ -10,6 +10,7 @@
   --accent: #a78bfa;
   --accent-fg: #09090b;
   --success: #86efac;
+  --danger: #f87171;
   --fp-stroke: rgb(167 139 250 / 0.7);
   color-scheme: dark;
 }
@@ -23,6 +24,7 @@
   --accent: #7c3aed;
   --accent-fg: #ffffff;
   --success: #15803d;
+  --danger: #dc2626;
   --fp-stroke: rgb(124 58 237 / 0.55);
   color-scheme: light;
 }
@@ -37,6 +39,7 @@
     --accent: #7c3aed;
     --accent-fg: #ffffff;
     --success: #15803d;
+  --danger: #dc2626;
     --fp-stroke: rgb(124 58 237 / 0.55);
     color-scheme: light;
   }
@@ -51,6 +54,7 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-success: var(--success);
+  --color-danger: var(--danger);
   --color-fp-stroke: var(--fp-stroke);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
