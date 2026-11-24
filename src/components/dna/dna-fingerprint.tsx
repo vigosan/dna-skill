@@ -1,20 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useInView } from "@/components/motion/use-in-view";
 import { createFingerprint, type FingerprintOptions } from "@/features/fingerprint/fingerprint";
 
 interface DnaFingerprintProps extends FingerprintOptions {
   seed: string;
   label: string;
+  animated?: boolean;
   interactive?: boolean;
   className?: string;
 }
 
-const MAX_TWIST_DEGREES = 14;
+const MAX_TWIST_DEGREES = 16;
+const RING_STAGGER_MS = 28;
 
 export function DnaFingerprint({
   seed,
   label,
+  animated = false,
   interactive = false,
   className,
   rings: ringCount,
@@ -28,20 +32,37 @@ export function DnaFingerprint({
     [seed, ringCount, samples, viewSize, lobes],
   );
 
+  useInView(svgRef, { once: false });
+
   useEffect(() => {
     const svg = svgRef.current;
     if (!interactive || !svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const paths = [...svg.querySelectorAll("path")];
+    let frame = 0;
+
     const onPointerMove = (event: PointerEvent) => {
-      const box = svg.getBoundingClientRect();
-      const dx = (event.clientX - (box.left + box.width / 2)) / window.innerWidth;
-      const dy = (event.clientY - (box.top + box.height / 2)) / window.innerHeight;
-      const twist = Math.max(-1, Math.min(1, dx - dy)) * MAX_TWIST_DEGREES;
-      svg.style.setProperty("--twist", `${twist.toFixed(2)}deg`);
+      cancelAnimationFrame(frame);
+      const twistAt = () => {
+        const box = svg.getBoundingClientRect();
+        const dx = (event.clientX - (box.left + box.width / 2)) / window.innerWidth;
+        const dy = (event.clientY - (box.top + box.height / 2)) / window.innerHeight;
+        return Math.max(-1, Math.min(1, dx - dy)) * MAX_TWIST_DEGREES;
+      };
+      const apply = () => {
+        const twist = twistAt();
+        paths.forEach((path, i) => {
+          path.style.transform = `rotate(${(twist * (1 - i / paths.length)).toFixed(2)}deg)`;
+        });
+      };
+      frame = requestAnimationFrame(apply);
     };
 
     window.addEventListener("pointermove", onPointerMove);
-    return () => window.removeEventListener("pointermove", onPointerMove);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
   }, [interactive]);
 
   return (
@@ -50,23 +71,23 @@ export function DnaFingerprint({
       role="img"
       aria-label={label}
       data-testid="dna-fingerprint"
+      data-animated={animated || undefined}
       viewBox={`0 0 ${size} ${size}`}
-      className={className}
+      className={`fp ${className ?? ""}`}
     >
       {rings.map((d, i) => (
         <path
           key={i}
           d={d}
           fill="none"
-          className="stroke-fp-stroke"
+          className="fp-ring stroke-fp-stroke"
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
-          style={{
-            transformBox: "view-box",
-            transformOrigin: "50% 50%",
-            transform: `rotate(calc(var(--twist, 0deg) * ${(1 - i / rings.length).toFixed(3)}))`,
-            transition: "transform 900ms cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
+          style={
+            animated
+              ? ({ "--ring-delay": `${i * RING_STAGGER_MS}ms` } as CSSProperties)
+              : undefined
+          }
         />
       ))}
     </svg>

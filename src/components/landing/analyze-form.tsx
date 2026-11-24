@@ -45,7 +45,7 @@ export function AnalyzeForm() {
       <button
         type="submit"
         data-testid="analyze-submit"
-        className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-card bg-accent text-[15px] font-semibold text-accent-fg transition-[filter,transform] hover:brightness-110 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-card bg-accent text-[15px] font-semibold text-accent-fg transition-[opacity,scale] duration-150 ease-(--ease-out) hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Reveal my DNA
         <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -59,7 +59,7 @@ export function AnalyzeForm() {
         {result?.ok && (
           <p data-testid="analyze-status" className="text-muted">
             <span className="font-mono text-text">@{result.username}</span> looks valid. Live analysis is not open
-            yet: this is a prototype. <a href="#example" className="text-accent underline-offset-4 hover:underline">See an example profile</a>.
+            yet: this is a prototype. <a href="#example" className="text-text underline decoration-muted/50 underline-offset-4 transition-[text-decoration-color] hover:decoration-text">See an example profile</a>.
           </p>
         )}
         {!result && <p className="text-muted">Free. No signup required.</p>}

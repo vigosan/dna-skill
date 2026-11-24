@@ -1,4 +1,5 @@
 import { DnaFingerprint } from "@/components/dna/dna-fingerprint";
+import { delay } from "@/components/motion/delay";
 import { AnalyzeForm } from "./analyze-form";
 
 export function Hero() {
@@ -7,20 +8,21 @@ export function Hero() {
       <DnaFingerprint
         seed="devdna:hero"
         lobes={3}
+        animated
         interactive
         label="Animated DNA fingerprint"
         className="size-[200px] sm:size-[248px]"
       />
-      <p className="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-accent">
+      <p className="enter mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted" style={delay(250)}>
         Your developer identity, reimagined
       </p>
-      <h1 className="mt-4 text-balance text-[44px] leading-[1.02] font-bold tracking-[-0.035em] sm:text-7xl">
+      <h1 style={delay(320)} className="enter mt-4 text-balance text-[44px] leading-[1.02] font-bold tracking-[-0.035em] sm:text-7xl">
         Every developer is a skill.
       </h1>
-      <p className="mt-5 max-w-[560px] text-pretty text-lg text-muted sm:text-xl">
+      <p style={delay(400)} className="enter mt-5 max-w-[560px] text-pretty text-lg text-muted sm:text-xl">
         Discover your developer DNA and turn your coding experience into personalized AI Agent Skills.
       </p>
-      <div className="mt-10 w-full">
+      <div style={delay(470)} className="enter mt-10 w-full">
         <AnalyzeForm />
       </div>
     </section>

@@ -7,6 +7,12 @@ let reducedMotion = false;
 
 beforeEach(() => {
   reducedMotion = false;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    callback(0);
+    return 0;
+  });
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: query.includes("reduce") ? reducedMotion : false,
     media: query,
@@ -27,16 +33,34 @@ describe("DnaFingerprint", () => {
     expect(screen.getByRole("img", { name: "DNA fingerprint for octocat" })).toBeInTheDocument();
   });
 
-  it("twists toward the pointer when interactive", () => {
+  it("twists inner rings more than outer ones toward the pointer, so the core feels alive", () => {
     render(<DnaFingerprint seed="a" label="Fingerprint" interactive />);
     fireEvent.pointerMove(window, { clientX: 900, clientY: 100 });
-    expect(screen.getByTestId("dna-fingerprint").style.getPropertyValue("--twist")).not.toBe("");
+    const paths = [...screen.getByTestId("dna-fingerprint").querySelectorAll("path")];
+    const inner = degrees(paths[0].style.transform);
+    const outer = degrees(paths.at(-1)!.style.transform);
+    expect(Math.abs(inner)).toBeGreaterThan(Math.abs(outer));
   });
 
   it("stays still when the visitor prefers reduced motion", () => {
     reducedMotion = true;
     render(<DnaFingerprint seed="a" label="Fingerprint" interactive />);
     fireEvent.pointerMove(window, { clientX: 900, clientY: 100 });
-    expect(screen.getByTestId("dna-fingerprint").style.getPropertyValue("--twist")).toBe("");
+    screen
+      .getByTestId("dna-fingerprint")
+      .querySelectorAll("path")
+      .forEach((path) => expect(path.style.transform).toBe(""));
+  });
+
+  it("unfolds from the core outward when animated", () => {
+    render(<DnaFingerprint seed="a" label="Fingerprint" animated />);
+    const paths = [...screen.getByTestId("dna-fingerprint").querySelectorAll("path")];
+    expect(parseFloat(paths[0].style.getPropertyValue("--ring-delay"))).toBeLessThan(
+      parseFloat(paths.at(-1)!.style.getPropertyValue("--ring-delay")),
+    );
   });
 });
+
+function degrees(transform: string) {
+  return parseFloat(transform.match(/rotate\((-?[\d.]+)deg\)/)?.[1] ?? "0");
+}

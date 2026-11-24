@@ -1,4 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function scrollThrough(page: Page) {
+  for (const section of await page.locator("[data-reveal]").all()) {
+    await section.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1800);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 
 for (const theme of ["dark", "light"] as const) {
   test.describe(`landing in ${theme} theme`, () => {
@@ -26,7 +34,9 @@ for (const theme of ["dark", "light"] as const) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
 
+      await page.waitForTimeout(1800);
       await page.screenshot({ path: `test-results/screens/landing-${testInfo.project.name}-${theme}-fold.png` });
+      await scrollThrough(page);
       await page.screenshot({
         path: `test-results/screens/landing-${testInfo.project.name}-${theme}-full.png`,
         fullPage: true,
@@ -42,4 +52,19 @@ test("remembers an explicit theme choice across reloads", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("reveals sections as the reader scrolls to them", async ({ page }) => {
+  await page.goto("/");
+  const profile = page.getByTestId("example-profile");
+  await expect(profile).toHaveCSS("opacity", "0");
+  await profile.scrollIntoViewIfNeeded();
+  await expect(profile).toHaveCSS("opacity", "1", { timeout: 3000 });
+});
+
+test("only fades the fingerprint for visitors who prefer reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const animation = await page.locator(".fp-ring").first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(animation).toBe("fade");
 });
