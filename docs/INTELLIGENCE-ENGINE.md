@@ -8,7 +8,7 @@
 |---|---|---|
 | A1 selection | `features/analysis/select.ts` | Owned public repos only; ranked by `pushedAt` as a stand-in for own-commit recency until attribution (A2 commit stats) exists. Window 24 months, default 12 repos (`--max`) |
 | A2 snapshot | `lib/github/collect.ts` | Plain `fetch` to the REST API and raw.githubusercontent.com, not Octokit or a GitHub App yet. Reads the file tree and up to 10 `package.json` files per repo; stores dependency names only, never file contents |
-| A3 agent instructions | `features/analysis/detectors/agent-instructions.ts` | Finds CLAUDE.md, AGENTS.md, SKILL.md and `.cursor/rules`; doesn't read or parse them yet |
+| A3 agent instructions | `features/analysis/detectors/agent-instructions.ts`, `instructions/clean.ts`, `instructions/extract.ts` | Finds CLAUDE.md, AGENTS.md, SKILL.md, `.cursor/rules` and `dot_claude/` (chezmoi, scope global). Cleans generated blocks, import lines and secrets, caps at 16 KB, then one Claude call extracts rules; rules citing unknown sources and one-project facts are dropped. No deduplication or contradiction detection yet |
 | B technologies | `features/analysis/detectors/technologies.ts` | Rules as data over dependencies and paths. Confidence from repo counts only (1 low, 2 medium, 3+ high); the 6-month spread rule is not applied |
 | Draft + comparison | `features/analysis/draft.ts`, `scripts/read-dna.mts` | Prints the draft and compares it with `profiles/<username>` when one exists |
 
