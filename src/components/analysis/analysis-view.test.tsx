@@ -50,6 +50,12 @@ describe("AnalysisView", () => {
     expect(screen.getByTestId("analysis-done")).toHaveTextContent(/preview/i);
   });
 
+  it("opens the real DNA at the end when that account has a published profile", () => {
+    render(<AnalysisView username="vigosan" scenario="success" profileUrl="/@vigosan" />);
+    finish("success");
+    expect(screen.getByTestId("open-profile")).toHaveAttribute("href", "/@vigosan");
+  });
+
   it("names the missing account and offers another try when the user doesn't exist", () => {
     render(<AnalysisView username="octocat" scenario="not-found" />);
     finish("not-found");

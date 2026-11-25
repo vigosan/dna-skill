@@ -9,6 +9,7 @@ import { playPreview, type Scenario } from "@/features/analysis/preview";
 interface AnalysisViewProps {
   username: string;
   scenario: Scenario;
+  profileUrl?: string;
 }
 
 const FAILURES: Record<FailureReason, { title: (user: string) => string; body: string; retry: boolean }> = {
@@ -39,19 +40,20 @@ const FAILURES: Record<FailureReason, { title: (user: string) => string; body: s
   },
 };
 
-export function AnalysisView({ username, scenario }: AnalysisViewProps) {
+export function AnalysisView({ username, scenario, profileUrl }: AnalysisViewProps) {
   const [attempt, setAttempt] = useState(0);
   return (
     <Attempt
       key={attempt}
       username={username}
       scenario={attempt === 0 ? scenario : "success"}
+      profileUrl={profileUrl}
       onRetry={() => setAttempt((count) => count + 1)}
     />
   );
 }
 
-function Attempt({ username, scenario, onRetry }: AnalysisViewProps & { onRetry: () => void }) {
+function Attempt({ username, scenario, profileUrl, onRetry }: AnalysisViewProps & { onRetry: () => void }) {
   const [job, dispatch] = useReducer(apply, username, initialJob);
 
   useEffect(() => playPreview(scenario, dispatch), [scenario]);
@@ -76,7 +78,7 @@ function Attempt({ username, scenario, onRetry }: AnalysisViewProps & { onRetry:
             </li>
           ))}
         </ol>
-        <Outcome job={job} onRetry={onRetry} />
+        <Outcome job={job} profileUrl={profileUrl} onRetry={onRetry} />
       </div>
       <HelixCanvas
         seed={`dna:${username}`}
@@ -107,7 +109,21 @@ function StageMark({ status }: { status: Job["stages"][number]["status"] }) {
   );
 }
 
-function Outcome({ job, onRetry }: { job: Job; onRetry: () => void }) {
+function Outcome({ job, profileUrl, onRetry }: { job: Job; profileUrl?: string; onRetry: () => void }) {
+  if (job.status === "done" && profileUrl) {
+    return (
+      <div data-testid="analysis-done" className="mt-10 text-[15px] text-muted">
+        <p>This was a preview of the flow, but @{job.username} already has a published DNA.</p>
+        <Link
+          href={profileUrl}
+          data-testid="open-profile"
+          className="mt-5 inline-flex h-11 items-center rounded-[4px] bg-accent px-5 text-sm font-medium text-accent-fg transition-[opacity,scale] duration-150 ease-(--ease-out) hover:opacity-90 active:scale-[0.97]"
+        >
+          See @{job.username}&apos;s DNA →
+        </Link>
+      </div>
+    );
+  }
   if (job.status === "done") {
     return (
       <div data-testid="analysis-done" className="mt-10 text-[15px] text-muted">

@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/skills/\\[username\\]": ["./profiles/**/*"],
     "/u/\\[username\\]": ["./profiles/**/*"],
+    "/analysis/\\[jobId\\]": ["./profiles/**/*"],
   },
   async rewrites() {
     return [

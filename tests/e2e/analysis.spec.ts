@@ -15,6 +15,12 @@ test("walks through every stage and ends honestly", async ({ page }) => {
   await expect(page.getByTestId("stage").filter({ has: page.locator(":scope[data-status='done']") })).toHaveCount(6);
 });
 
+test("ends on the real DNA when the account has a published profile", async ({ page }) => {
+  await page.goto("/analysis/preview-vigosan");
+  await page.getByTestId("open-profile").click({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/@vigosan$/);
+});
+
 for (const [scenario, title] of [
   ["not-found", "We couldn't find @octocat"],
   ["empty", "@octocat has no public repositories yet"],
