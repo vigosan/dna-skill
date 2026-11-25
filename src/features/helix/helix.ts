@@ -23,7 +23,7 @@ const END_FADE = 0.12;
 const COMPLEMENT: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
 const BASES = Object.keys(COMPLEMENT);
 
-export function createParticles(seed: string): Particle[] {
+export function createParticles(seed: string, bases: string[] = sequenceFor(seed)): Particle[] {
   const random = mulberry32(hashSeed(seed));
   const weight = () => 0.6 + random() * 0.8;
   const particles: Particle[] = [];
@@ -34,7 +34,7 @@ export function createParticles(seed: string): Particle[] {
     particles.push({ kind: "strand", s, t: 1, glyph: "·", weight: weight() });
   }
 
-  sequenceFor(seed).forEach((base, j) => {
+  bases.forEach((base, j) => {
     const s = (j + 0.5) / RUNGS - 0.5;
     particles.push({ kind: "base", s, t: 0.2, glyph: base, weight: weight() });
     particles.push({ kind: "base", s, t: 0.8, glyph: complementOf(base), weight: weight() });

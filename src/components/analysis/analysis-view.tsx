@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import { HelixCanvas } from "@/components/dna/helix-canvas";
 import { apply, initialJob, progress, type FailureReason, type Job } from "@/features/analysis/job";
 import { playPreview, type Scenario } from "@/features/analysis/preview";
+import { sequenceFor } from "@/features/helix/helix";
 
 interface AnalysisViewProps {
   username: string;
@@ -55,6 +56,7 @@ export function AnalysisView({ username, scenario, profileUrl }: AnalysisViewPro
 
 function Attempt({ username, scenario, profileUrl, onRetry }: AnalysisViewProps & { onRetry: () => void }) {
   const [job, dispatch] = useReducer(apply, username, initialJob);
+  const bases = useMemo(() => sequenceFor(username), [username]);
 
   useEffect(() => playPreview(scenario, dispatch), [scenario]);
 
@@ -82,7 +84,7 @@ function Attempt({ username, scenario, profileUrl, onRetry }: AnalysisViewProps 
       </div>
       <HelixCanvas
         seed={`dna:${username}`}
-        sequence={username}
+        bases={bases}
         built={progress(job)}
         label={`DNA helix for @${username}, built as the analysis progresses`}
         className="order-first mx-auto aspect-[15/16] w-full max-w-[200px] lg:order-none lg:max-w-[380px]"

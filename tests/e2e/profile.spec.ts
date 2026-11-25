@@ -6,6 +6,12 @@ test("serves the published profile at /@username", async ({ page }) => {
   await expect(page.getByTestId("archetype")).toContainText("The Indie Hacker");
 });
 
+test("says the helix is drawn from the DNA and that its human strand is still pending", async ({ page }) => {
+  await page.goto("/@vigosan");
+  await expect(page.getByTestId("helix")).toHaveAttribute("aria-label", /drawn from @vigosan's DNA/);
+  await expect(page.getByTestId("helix-legend")).toHaveText("technical strand · human strand pending");
+});
+
 test("shows not-found, unindexed, for accounts without a published profile", async ({ page }) => {
   await page.goto("/@octocat");
   await expect(page.getByText(/could not be found/i)).toBeVisible();

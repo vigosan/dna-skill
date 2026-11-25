@@ -18,6 +18,12 @@ describe("createParticles", () => {
     expect(bases("octocat")).not.toBe(bases("torvalds"));
   });
 
+  it("spells the bases it is given, so a profile's helix can carry its DNA instead of a name", () => {
+    const given = sequenceFor("someone else");
+    const left = createParticles("octocat", given).filter((p) => p.kind === "base" && p.t < 0.5).map((p) => p.glyph);
+    expect(left).toEqual(given);
+  });
+
   it("pairs bases like real DNA: A with T and G with C", () => {
     const bases = createParticles("pairs").filter((p) => p.kind === "base");
     const rungs = Map.groupBy(bases, (p) => p.s);

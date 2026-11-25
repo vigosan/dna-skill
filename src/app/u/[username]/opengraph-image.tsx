@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { archetypeName } from "@/features/archetypes/catalog";
+import { helixFromDna } from "@/features/helix/from-dna";
 import { listProfiles, loadProfile } from "@/features/profiles/load";
 import { ProfileCard, cardFonts } from "@/features/social-cards/profile-card";
 
@@ -28,6 +29,7 @@ export async function renderProfileCard(username: string, { width, height }: { w
           archetypes,
           skills: skills.length,
           reposAnalysed: dna.scope.reposAnalysed,
+          helix: helixFromDna(dna),
         }}
       />
     ),

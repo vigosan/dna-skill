@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useInView } from "@/components/motion/use-in-view";
-import { complementOf, createParticles, project, sequenceFor, type Box } from "@/features/helix/helix";
+import { complementOf, createParticles, project, type Box } from "@/features/helix/helix";
 import { brush, settle, type Body, type Vector } from "@/features/helix/physics";
-import { appearance } from "@/features/helix/still";
+import { appearance, strandAlpha, type HumanStrand } from "@/features/helix/still";
 
 interface HelixCanvasProps {
   seed: string;
   label: string;
-  sequence?: string;
+  bases?: string[];
+  human?: HumanStrand;
   built?: number;
   className?: string;
 }
 
 interface Controls {
-  spell: (text: string) => void;
+  spell: (bases: string[]) => void;
   build: (share: number) => void;
 }
 
@@ -30,17 +31,18 @@ const BUILD_RATE = 3;
 const BUILD_EDGE = 0.06;
 const UNBUILT_ALPHA = 0.08;
 
-export function HelixCanvas({ seed, label, sequence = "", built = 1, className }: HelixCanvasProps) {
+export function HelixCanvas({ seed, label, bases, human = "drawn", built = 1, className }: HelixCanvasProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlsRef = useRef<Controls | null>(null);
-  const particles = useMemo(() => createParticles(seed), [seed]);
+  const [initialBases] = useState(bases);
+  const particles = useMemo(() => createParticles(seed, initialBases), [seed, initialBases]);
 
   useInView(rootRef, { once: false });
 
   useEffect(() => {
-    controlsRef.current?.spell(sequence || seed);
-  }, [sequence, seed]);
+    if (bases) controlsRef.current?.spell(bases);
+  }, [bases]);
 
   const builtRef = useRef(built);
   useEffect(() => {
@@ -102,7 +104,7 @@ export function HelixCanvas({ seed, label, sequence = "", built = 1, className }
         const y = home.y + bodies[i].y;
         const visible = Math.min(1, Math.max(0, (shown - (particle.s + 0.5)) / BUILD_EDGE + 1));
         const { alpha, size } = appearance(particle.kind, home.depth, home.fade);
-        context.globalAlpha = alpha * (UNBUILT_ALPHA + (1 - UNBUILT_ALPHA) * visible);
+        context.globalAlpha = alpha * strandAlpha(particle, human) * (UNBUILT_ALPHA + (1 - UNBUILT_ALPHA) * visible);
         if (particle.kind === "base") {
           context.font = `${size.toFixed(1)}px ${font}`;
           context.fillText(glyphs[i], x, y);
@@ -155,8 +157,8 @@ export function HelixCanvas({ seed, label, sequence = "", built = 1, className }
     };
 
     controlsRef.current = {
-      spell: (text) => {
-        sequenceFor(text).forEach((base, rung) => {
+      spell: (next) => {
+        next.forEach((base, rung) => {
           const left = leftBases[rung];
           const right = left + 1;
           if (glyphs[left] === base) return;
@@ -209,7 +211,7 @@ export function HelixCanvas({ seed, label, sequence = "", built = 1, className }
       themeObserver.disconnect();
       resizeObserver.disconnect();
     };
-  }, [particles]);
+  }, [particles, human]);
 
   return (
     <div

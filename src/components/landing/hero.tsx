@@ -1,15 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { HelixCanvas } from "@/components/dna/helix-canvas";
 import { delay } from "@/components/motion/delay";
 import { previewJobId } from "@/features/analysis/preview";
+import { sequenceFor } from "@/features/helix/helix";
 import { AnalyzeForm } from "./analyze-form";
+
+const HERO_SEED = "dna:hero";
 
 export function Hero() {
   const router = useRouter();
   const [sequence, setSequence] = useState("");
+  const bases = useMemo(() => sequenceFor(sequence || HERO_SEED), [sequence]);
 
   return (
     <section className="mx-auto grid w-full max-w-[1200px] flex-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:px-10">
@@ -33,8 +37,8 @@ export function Hero() {
         </div>
       </div>
       <HelixCanvas
-        seed="dna:hero"
-        sequence={sequence}
+        seed={HERO_SEED}
+        bases={bases}
         label="DNA double helix that spells the username you type and scatters under your cursor"
         className="mx-auto aspect-[15/16] w-full max-w-[380px]"
       />

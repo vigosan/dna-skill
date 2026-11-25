@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { DnaHelix } from "@/features/helix/from-dna";
 import { stillFrame } from "@/features/helix/still";
 
 const INK = "#fafafa";
@@ -14,6 +15,7 @@ export interface ProfileCardData {
   archetypes: string[];
   skills: number;
   reposAnalysed: number;
+  helix: DnaHelix;
 }
 
 export async function cardFonts() {
@@ -27,8 +29,8 @@ export async function cardFonts() {
   ];
 }
 
-function helixImage(username: string) {
-  const { dots, bases } = stillFrame(`dna:${username}`, username, HELIX);
+function helixImage(helix: DnaHelix) {
+  const { dots, bases } = stillFrame(helix.seed, helix.bases, HELIX, helix.human);
   const circles = dots
     .map((dot) => `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="${(dot.radius * 1.3).toFixed(2)}" fill="${INK}" fill-opacity="${dot.alpha.toFixed(3)}"/>`)
     .join("");
@@ -37,7 +39,7 @@ function helixImage(username: string) {
 }
 
 export function ProfileCard({ data, width, height }: { data: ProfileCardData; width: number; height: number }) {
-  const helix = helixImage(data.username);
+  const helix = helixImage(data.helix);
   const helixTop = (height - HELIX.height) / 2;
 
   return (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HelixCanvas } from "@/components/dna/helix-canvas";
 import { archetypeName } from "@/features/archetypes/catalog";
+import { helixFromDna } from "@/features/helix/from-dna";
 import type { Profile } from "@/features/profiles/load";
 import { SkillRow } from "./skill-row";
 
@@ -20,6 +21,7 @@ const TECHNOLOGY_NAMES: Record<string, string> = {
 export function ProfileView({ profile }: { profile: Profile }) {
   const { dna, manifest, skills } = profile;
   const username = dna.identity.githubUsername;
+  const helix = helixFromDna(dna);
   const archetypes = [dna.archetype.primary, dna.archetype.secondary].filter(Boolean).map((id) => archetypeName(id!));
 
   return (
@@ -55,12 +57,18 @@ export function ProfileView({ profile }: { profile: Profile }) {
             </a>
           </div>
         </div>
-        <HelixCanvas
-          seed={`dna:${username}`}
-          sequence={username}
-          label={`DNA helix for @${username}`}
-          className="order-first mx-auto aspect-[15/16] w-full max-w-[200px] lg:order-none lg:max-w-[380px]"
-        />
+        <figure className="order-first mx-auto w-full max-w-[200px] lg:order-none lg:max-w-[380px]">
+          <HelixCanvas
+            seed={helix.seed}
+            bases={helix.bases}
+            human={helix.human}
+            label={`DNA helix drawn from @${username}'s DNA; the human strand is still pending`}
+            className="aspect-[15/16] w-full"
+          />
+          <figcaption data-testid="helix-legend" className="mt-2 text-center font-mono text-xs text-muted">
+            technical strand · human strand pending
+          </figcaption>
+        </figure>
       </section>
 
       <section className="mx-auto w-full max-w-[1200px] px-4 py-12 sm:px-6 lg:px-10">
