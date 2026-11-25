@@ -1,30 +1,57 @@
-import { DnaFingerprint } from "@/components/dna/dna-fingerprint";
+import { AsciiFingerprint } from "@/components/dna/ascii-fingerprint";
 import { delay } from "@/components/motion/delay";
 import { AnalyzeForm } from "./analyze-form";
 
+const EXAMPLE_LOG = [
+  ["scanning", "12 public repositories"],
+  ["dep:vitest", "4 repos"],
+  ["archetype", "The Product Architect"],
+];
+
 export function Hero() {
   return (
-    <section className="mx-auto flex w-full max-w-[1280px] flex-col items-center px-4 pt-12 pb-20 text-center sm:px-6 sm:pt-16">
-      <DnaFingerprint
-        seed="devdna:hero"
-        lobes={3}
-        animated
-        interactive
-        label="Animated DNA fingerprint"
-        className="size-[200px] sm:size-[248px]"
-      />
-      <p className="enter mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted" style={delay(250)}>
-        Your developer identity, reimagined
-      </p>
-      <h1 style={delay(320)} className="enter mt-4 text-balance text-[44px] leading-[1.02] font-bold tracking-[-0.035em] sm:text-7xl">
-        Every developer is a skill.
-      </h1>
-      <p style={delay(400)} className="enter mt-5 max-w-[560px] text-pretty text-lg text-muted sm:text-xl">
-        Discover your developer DNA and turn your coding experience into personalized AI Agent Skills.
-      </p>
-      <div style={delay(470)} className="enter mt-10 w-full">
-        <AnalyzeForm />
+    <section className="mx-auto grid w-full max-w-[1200px] flex-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20 lg:px-10">
+      <div>
+        <p style={delay(0)} className="enter font-mono text-sm text-muted">
+          $ dna --reveal
+        </p>
+        <h1
+          style={delay(80)}
+          className="enter mt-6 text-[52px] leading-[0.95] font-semibold tracking-[-0.045em] sm:text-7xl"
+        >
+          Every developer
+          <br />
+          is a skill.
+        </h1>
+        <p style={delay(160)} className="enter mt-6 text-lg text-muted">
+          Turn your GitHub into AI agent skills.
+        </p>
+        <div style={delay(240)} className="enter mt-10">
+          <AnalyzeForm />
+        </div>
       </div>
+
+      <figure style={delay(120)} className="enter">
+        <AsciiFingerprint
+          seed="dna:hero"
+          cols={72}
+          rows={36}
+          lobes={3}
+          animated
+          interactive
+          label="Animated ASCII DNA fingerprint"
+          className="w-full"
+        />
+        <figcaption className="mt-6 space-y-1 font-mono text-xs text-muted">
+          {EXAMPLE_LOG.map(([key, value]) => (
+            <p key={key} className="flex justify-between gap-4">
+              <span>&gt; {key}</span>
+              <span className="text-text">{value}</span>
+            </p>
+          ))}
+          <p className="pt-2 text-[11px] uppercase tracking-wider">example output · fictional</p>
+        </figcaption>
+      </figure>
     </section>
   );
 }

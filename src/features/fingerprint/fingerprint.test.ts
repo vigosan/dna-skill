@@ -1,25 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { createFingerprint, sampleRings } from "./fingerprint";
+import { sampleRings } from "./fingerprint";
 
-describe("createFingerprint", () => {
+describe("sampleRings", () => {
   it("returns identical geometry for the same seed so a shared DNA version always looks the same", () => {
-    expect(createFingerprint("dna:octocat:1.0")).toEqual(createFingerprint("dna:octocat:1.0"));
+    expect(sampleRings("dna:octocat:1.0")).toEqual(sampleRings("dna:octocat:1.0"));
   });
 
   it("returns different geometry for different seeds so two developers never share a fingerprint", () => {
-    const a = createFingerprint("dna:octocat:1.0");
-    const b = createFingerprint("dna:torvalds:1.0");
-    expect(a.rings).not.toEqual(b.rings);
+    expect(sampleRings("dna:octocat:1.0")).not.toEqual(sampleRings("dna:torvalds:1.0"));
   });
 
   it("changes when the DNA version changes so profile evolution is visible", () => {
-    expect(createFingerprint("dna:octocat:1.0").rings).not.toEqual(createFingerprint("dna:octocat:1.1").rings);
+    expect(sampleRings("dna:octocat:1.0")).not.toEqual(sampleRings("dna:octocat:1.1"));
   });
 
-  it("draws the requested number of closed rings", () => {
-    const { rings } = createFingerprint("seed", { rings: 12 });
+  it("returns the requested number of rings and samples", () => {
+    const rings = sampleRings("seed", { rings: 12, samples: 40 });
     expect(rings).toHaveLength(12);
-    rings.forEach((d) => expect(d.trim().endsWith("Z")).toBe(true));
+    rings.forEach((ring) => expect(ring).toHaveLength(40));
   });
 
   it("keeps every ring strictly inside the next one so lines never cross", () => {
@@ -44,14 +42,13 @@ describe("createFingerprint", () => {
     },
   );
 
-  it("stays within the view box so cards and avatars never clip the mark", () => {
-    const size = 400;
-    const { rings } = createFingerprint("bounds", { size });
-    const coordinates = rings.flatMap((d) => d.match(/-?\d+(\.\d+)?/g)!.map(Number));
-    coordinates.forEach((value) => {
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThanOrEqual(size);
-    });
+  it("keeps every radius within the unit circle so renderers can scale it to any box", () => {
+    sampleRings("bounds")
+      .flat()
+      .forEach((radius) => {
+        expect(radius).toBeGreaterThan(0);
+        expect(radius).toBeLessThanOrEqual(1);
+      });
   });
 
   it("uses the requested number of core lobes so archetypes can shape the centre", () => {

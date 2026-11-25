@@ -139,12 +139,12 @@ The archetype and skill registry catalogs are **code** (versioned in git), not t
 
 ## Fingerprint (signature visual)
 
-`features/fingerprint` is a pure function `fingerprint(seed, opts) → { paths: string[], palette }`:
+The fingerprint is **ASCII art**, monospace and monochrome:
 
-- `seed` = `fingerprintSeed` from the public DNA (see DEVELOPER-DNA.md) → `mulberry32` PRNG.
-- 30 nested closed curves (matches mockups). Radius `r(θ) = R·t·(1 + Σₖ aₖ(t)·sin(kθ + φₖ))`, where the innermost ring has `k = lobes` (archetype-derived, e.g. 3) and harmonics blend toward a low-frequency outer blob as `t → 1`.
-- Amplitudes/phases come from the PRNG; number of lobes and hue shift from the archetype; ring density from the number of technologies. These are relative visual cues, never presented as measurements.
-- Same function feeds the React `<DnaFingerprint>` (with subtle pointer-reactive phase drift, disabled under `prefers-reduced-motion`) and Satori cards (static SVG data URI).
+- `features/fingerprint/fingerprint.ts` → `sampleRings(seed)`: nested closed curves from a `mulberry32` PRNG seeded with `fingerprintSeed`. The core has `lobes` lobes (archetype-derived), and rings stay evenly spaced and never cross.
+- `features/fingerprint/ascii.ts` → `asciiFingerprint(seed, { cols, rows })`: samples those rings on a character grid (cell 0.6 × 1.2 em) and maps band intensity to the ramp ` .:-=+*#%@`.
+- Same seed → same art; it is server-rendered, so the mark exists without JavaScript. `<AsciiFingerprint>` adds the decode/shimmer/cursor motion on top.
+- Social cards render the same grid with Satori.
 
 ## Theming: light and dark
 

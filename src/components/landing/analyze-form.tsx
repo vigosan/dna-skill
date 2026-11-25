@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { CornerDownLeft } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { parseGithubUsername, type UsernameResult } from "@/features/github/username";
 
@@ -26,31 +26,36 @@ export function AnalyzeForm() {
   const failed = result !== null && !result.ok;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-[620px] flex-col gap-3">
+    <form onSubmit={onSubmit} noValidate className="w-full max-w-[480px]">
       <label htmlFor={`${messageId}-input`} className="sr-only">
         GitHub username or profile URL
       </label>
-      <input
-        id={`${messageId}-input`}
-        name="username"
-        data-testid="analyze-input"
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        placeholder="github.com/username"
-        aria-invalid={failed}
-        aria-describedby={result ? messageId : undefined}
-        className="h-14 w-full rounded-card border border-border bg-surface px-5 font-mono text-[15px] text-text outline-none transition-colors placeholder:text-muted focus-visible:border-accent aria-invalid:border-danger"
-      />
-      <button
-        type="submit"
-        data-testid="analyze-submit"
-        className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-card bg-accent text-[15px] font-semibold text-accent-fg transition-[opacity,scale] duration-150 ease-(--ease-out) hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        Reveal my DNA
-        <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-      </button>
-      <div id={messageId} aria-live="polite" className="min-h-6 text-center text-sm">
+      <div className="flex h-12 items-center rounded-card border border-border bg-surface pl-4 transition-colors focus-within:border-text has-aria-invalid:border-danger">
+        <span aria-hidden className="hidden font-mono text-sm text-muted sm:inline">
+          github.com/
+        </span>
+        <input
+          id={`${messageId}-input`}
+          name="username"
+          data-testid="analyze-input"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="username"
+          aria-invalid={failed}
+          aria-describedby={result ? messageId : undefined}
+          className="h-full min-w-0 flex-1 bg-transparent font-mono text-sm text-text outline-none placeholder:text-muted/60"
+        />
+        <button
+          type="submit"
+          data-testid="analyze-submit"
+          className="m-1 inline-flex h-10 shrink-0 items-center gap-2 rounded-[4px] bg-accent px-4 text-sm font-medium text-accent-fg transition-[opacity,scale] duration-150 ease-(--ease-out) hover:opacity-90 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Reveal
+          <CornerDownLeft aria-hidden className="size-3.5" />
+        </button>
+      </div>
+      <div id={messageId} aria-live="polite" className="mt-3 min-h-5 font-mono text-xs">
         {result && !result.ok && (
           <p data-testid="analyze-error" className="text-danger">
             {MESSAGES[result.reason]}
@@ -58,8 +63,7 @@ export function AnalyzeForm() {
         )}
         {result?.ok && (
           <p data-testid="analyze-status" className="text-muted">
-            <span className="font-mono text-text">@{result.username}</span> looks valid. Live analysis is not open
-            yet: this is a prototype. <a href="#example" className="text-text underline decoration-muted/50 underline-offset-4 transition-[text-decoration-color] hover:decoration-text">See an example profile</a>.
+            <span className="text-text">@{result.username}</span> · live analysis is not open yet.
           </p>
         )}
         {!result && <p className="text-muted">Free. No signup required.</p>}

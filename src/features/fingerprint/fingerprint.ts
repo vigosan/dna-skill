@@ -1,35 +1,12 @@
 export interface FingerprintOptions {
   rings?: number;
   samples?: number;
-  size?: number;
   lobes?: number;
-}
-
-export interface Fingerprint {
-  size: number;
-  rings: string[];
 }
 
 const CORE_SCALE = 0.14;
 const CORE_AMPLITUDE = 0.2;
 const MAX_DISTORTION = 1 + CORE_AMPLITUDE;
-const PADDING = 4;
-
-export function createFingerprint(seed: string, options: FingerprintOptions = {}): Fingerprint {
-  const size = options.size ?? 400;
-  const center = size / 2;
-  const maxRadius = center - PADDING;
-  const rings = sampleRings(seed, options).map((radii) => {
-    const points = radii.map((radius, i) => {
-      const angle = angleAt(i, radii.length);
-      const x = center + radius * maxRadius * Math.cos(angle);
-      const y = center + radius * maxRadius * Math.sin(angle);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    });
-    return `M${points.join("L")}Z`;
-  });
-  return { size, rings };
-}
 
 export function sampleRings(seed: string, options: FingerprintOptions = {}): number[][] {
   const ringCount = options.rings ?? 30;

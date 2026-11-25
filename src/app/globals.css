@@ -11,7 +11,6 @@
   --accent-fg: #09090b;
   --success: #86efac;
   --danger: #f87171;
-  --fp-stroke: rgb(250 250 250 / 0.5);
   color-scheme: dark;
 }
 
@@ -25,7 +24,6 @@
   --accent-fg: #ffffff;
   --success: #15803d;
   --danger: #dc2626;
-  --fp-stroke: rgb(9 9 11 / 0.45);
   color-scheme: light;
 }
 
@@ -40,7 +38,6 @@
     --accent-fg: #ffffff;
     --success: #15803d;
   --danger: #dc2626;
-    --fp-stroke: rgb(9 9 11 / 0.45);
     color-scheme: light;
   }
 }
@@ -55,10 +52,9 @@
   --color-accent-fg: var(--accent-fg);
   --color-success: var(--success);
   --color-danger: var(--danger);
-  --color-fp-stroke: var(--fp-stroke);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --radius-card: 12px;
+  --radius-card: 6px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -73,49 +69,12 @@ body {
   color: var(--accent-fg);
 }
 
-.fp-ring {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  transition: transform 900ms var(--ease-out);
-}
-
-.fp[data-animated] {
-  animation: ring-drift 180s linear infinite;
-}
-
-.fp[data-animated] .fp-ring {
-  animation: ring-in 900ms var(--ease-out) var(--ring-delay) backwards;
-}
-
-.fp[data-offscreen],
-.fp[data-offscreen] .fp-ring,
-[data-reveal][data-offscreen] .fp-ring {
-  animation-play-state: paused;
+.ascii-fingerprint[data-animated]:not([data-ready]) pre {
+  opacity: 0;
 }
 
 .enter {
   animation: fade-up 800ms var(--ease-out) var(--enter-delay, 0ms) backwards;
-}
-
-[data-reveal] [data-reveal-item] {
-  animation: fade-up 800ms var(--ease-out) var(--enter-delay, 0ms) backwards;
-}
-
-[data-reveal][data-offscreen] [data-reveal-item] {
-  animation-play-state: paused;
-}
-
-@keyframes ring-in {
-  from {
-    opacity: 0;
-    scale: 0.86;
-  }
-}
-
-@keyframes ring-drift {
-  to {
-    rotate: 360deg;
-  }
 }
 
 @keyframes fade-up {
@@ -132,16 +91,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fp[data-animated] {
-    animation: none;
-  }
-
-  .fp[data-animated] .fp-ring {
-    animation: fade 600ms ease var(--ring-delay) backwards;
-  }
-
-  .enter,
-  [data-reveal] [data-reveal-item] {
+  .enter {
     animation-name: fade;
   }
 }
