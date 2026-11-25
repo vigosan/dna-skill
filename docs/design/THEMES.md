@@ -35,9 +35,10 @@ Rules:
 ## Motion
 
 - Tokens: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
-- No animation library. Hero text enters with a short CSS stagger.
+- No animation library. Hero text enters with a short CSS stagger; theme changes fade colours over 200 ms.
+- Monospace only for things that are code: the command line, the username input, the base letters.
 - The signature visual is a DNA double helix drawn as particles on a canvas: strands are dots, rungs are base pairs (A–T, G–C) in mono, and opacity encodes depth.
-- On load the particles assemble from a scatter. The helix then turns slowly. The cursor pushes particles away, and they drift home on a critically damped spring (response 0.9 s, no overshoot).
+- On load the particles assemble from a scatter, then the helix turns slowly. The cursor (or a finger dragged across it) brushes particles along its motion, in proportion to its speed; a resting cursor does nothing. Particles drift home on a critically damped spring (response 1.2 s, no overshoot). Typing a username re-spells the base pairs, and Reveal dissolves the helix and lets it reassemble.
 - Reduced motion: a single still frame, no scatter, text fades only.
 
 ## Layout

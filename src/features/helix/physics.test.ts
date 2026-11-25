@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { repel, settle, type Body } from "./physics";
+import { brush, settle, type Body } from "./physics";
 
 const FRAME = 1 / 60;
+const STILL = { x: 0, y: 0 };
 
 function run(body: Body, seconds: number, onFrame?: (body: Body) => void) {
   for (let t = 0; t < seconds; t += FRAME) {
@@ -12,36 +13,38 @@ function run(body: Body, seconds: number, onFrame?: (body: Body) => void) {
 }
 
 describe("settle", () => {
-  it("brings a scattered particle back home within about a second and a half", () => {
-    const body = run({ x: 120, y: -80, vx: 0, vy: 0 }, 1.5);
+  it("brings a scattered particle back home slowly, within about two seconds", () => {
+    const body = run({ x: 120, y: -80, vx: 0, vy: 0 }, 2);
     expect(Math.hypot(body.x, body.y)).toBeLessThan(1);
+  });
+
+  it("is still on its way back after half a second, so the return reads as unhurried", () => {
+    const body = run({ x: 120, y: 0, vx: 0, vy: 0 }, 0.5);
+    expect(body.x).toBeGreaterThan(20);
   });
 
   it("never overshoots home, so the return feels calm instead of springy", () => {
     run({ x: 120, y: 0, vx: 0, vy: 0 }, 3, (body) => expect(body.x).toBeGreaterThanOrEqual(-0.01));
   });
-
-  it("keeps a particle's momentum through a push instead of teleporting it", () => {
-    const pushed = settle({ x: 0, y: 0, vx: 0, vy: 0 }, FRAME, { x: 3000, y: 0 });
-    expect(pushed.vx).toBeGreaterThan(0);
-    expect(pushed.x).toBeLessThan(5);
-  });
 });
 
-describe("repel", () => {
-  it("pushes particles under the cursor away from it", () => {
-    const force = repel({ x: 10, y: 0 }, { x: 0, y: 0 }, 100);
-    expect(force.x).toBeGreaterThan(0);
-    expect(Math.abs(force.y)).toBeLessThan(1e-9);
+describe("brush", () => {
+  it("does nothing when the cursor rests, so the helix heals even under a still pointer", () => {
+    expect(brush({ x: 5, y: 0 }, STILL, STILL, 80)).toEqual({ x: 0, y: 0 });
   });
 
-  it("pushes harder the closer the particle is, so the cursor carves a soft hole", () => {
-    const near = repel({ x: 10, y: 0 }, { x: 0, y: 0 }, 100);
-    const far = repel({ x: 80, y: 0 }, { x: 0, y: 0 }, 100);
-    expect(near.x).toBeGreaterThan(far.x);
+  it("throws particles along the cursor's motion, like brushing sand", () => {
+    const force = brush({ x: 0, y: 5 }, STILL, { x: 800, y: 0 }, 80);
+    expect(force.x).toBeGreaterThan(0);
+  });
+
+  it("throws harder when the cursor moves faster", () => {
+    const slow = brush({ x: 10, y: 0 }, STILL, { x: 200, y: 0 }, 80);
+    const fast = brush({ x: 10, y: 0 }, STILL, { x: 1200, y: 0 }, 80);
+    expect(Math.hypot(fast.x, fast.y)).toBeGreaterThan(Math.hypot(slow.x, slow.y));
   });
 
   it("leaves particles outside the radius untouched", () => {
-    expect(repel({ x: 150, y: 0 }, { x: 0, y: 0 }, 100)).toEqual({ x: 0, y: 0 });
+    expect(brush({ x: 150, y: 0 }, STILL, { x: 800, y: 0 }, 80)).toEqual({ x: 0, y: 0 });
   });
 });

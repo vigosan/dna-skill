@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createParticles, project } from "./helix";
+import { createParticles, project, sequenceFor } from "./helix";
 
 const BOX = { width: 600, height: 640 };
 const PAIRS = new Set(["A-T", "T-A", "G-C", "C-G"]);
@@ -25,6 +25,23 @@ describe("createParticles", () => {
       const [left, right] = [...pair].sort((a, b) => a.t - b.t);
       expect(PAIRS.has(`${left.glyph}-${right.glyph}`)).toBe(true);
     });
+  });
+});
+
+describe("sequenceFor", () => {
+  it("spells one base per rung so the typed username can rewrite the whole helix", () => {
+    const rungs = createParticles("x").filter((p) => p.kind === "base").length / 2;
+    expect(sequenceFor("octocat")).toHaveLength(rungs);
+  });
+
+  it("is stable for the same username and changes as the visitor keeps typing", () => {
+    expect(sequenceFor("octo")).toEqual(sequenceFor("octo"));
+    expect(sequenceFor("octo")).not.toEqual(sequenceFor("octoc"));
+  });
+
+  it("matches the bases the helix is built with for that seed", () => {
+    const left = createParticles("octocat").filter((p) => p.kind === "base" && p.t < 0.5).map((p) => p.glyph);
+    expect(left).toEqual(sequenceFor("octocat"));
   });
 });
 

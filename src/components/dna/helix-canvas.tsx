@@ -2,27 +2,47 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useInView } from "@/components/motion/use-in-view";
-import { createParticles, project, type Box } from "@/features/helix/helix";
-import { repel, settle, type Body, type Vector } from "@/features/helix/physics";
+import { complementOf, createParticles, project, sequenceFor, type Box } from "@/features/helix/helix";
+import { brush, settle, type Body, type Vector } from "@/features/helix/physics";
 
 interface HelixCanvasProps {
   seed: string;
   label: string;
+  sequence?: string;
+  pulse?: number;
   className?: string;
 }
 
+interface Controls {
+  spell: (text: string) => void;
+  burst: () => void;
+}
+
 const ROTATION_SPEED = 0.32;
-const POINTER_RADIUS = 80;
+const BRUSH_RADIUS = 70;
+const POINTER_DECAY = 10;
 const SCATTER_MIN = 40;
 const SCATTER_RANGE = 160;
+const SPELL_KICK = 90;
+const BURST_MIN = 250;
+const BURST_RANGE = 350;
 const MAX_STEP = 1 / 30;
 
-export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
+export function HelixCanvas({ seed, label, sequence = "", pulse = 0, className }: HelixCanvasProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const controlsRef = useRef<Controls | null>(null);
   const particles = useMemo(() => createParticles(seed), [seed]);
 
   useInView(rootRef, { once: false });
+
+  useEffect(() => {
+    controlsRef.current?.spell(sequence || seed);
+  }, [sequence, seed]);
+
+  useEffect(() => {
+    if (pulse > 0) controlsRef.current?.burst();
+  }, [pulse]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -32,12 +52,22 @@ export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const box: Box = { width: root.clientWidth, height: root.clientHeight };
+    const glyphs = particles.map((particle) => particle.glyph);
+    const leftBases = particles.flatMap((particle, i) => (particle.kind === "base" && particle.t < 0.5 ? [i] : []));
     let color = getComputedStyle(root).color;
     const font = getComputedStyle(root).fontFamily;
     let pointer: Vector | null = null;
+    let pointerVelocity: Vector = { x: 0, y: 0 };
+    let lastMove = 0;
     let angle = 0;
     let frame = 0;
     let last = performance.now();
+
+    const kick = (body: Body, min: number, range: number): Body => {
+      const direction = Math.random() * Math.PI * 2;
+      const speed = min + Math.random() * range;
+      return { ...body, vx: body.vx + Math.cos(direction) * speed, vy: body.vy + Math.sin(direction) * speed };
+    };
 
     const bodies: Body[] = particles.map(() => {
       if (still) return { x: 0, y: 0, vx: 0, vy: 0 };
@@ -68,7 +98,7 @@ export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
         if (particle.kind === "base") {
           context.globalAlpha = alpha * 0.75;
           context.font = `${(7 + 2 * home.depth).toFixed(1)}px ${font}`;
-          context.fillText(particle.glyph, x, y);
+          context.fillText(glyphs[i], x, y);
           return;
         }
         context.globalAlpha = particle.kind === "strand" ? alpha : alpha * 0.6;
@@ -85,11 +115,16 @@ export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
       last = now;
       if (root.hasAttribute("data-offscreen")) return;
       angle += ROTATION_SPEED * dt;
+      const decay = Math.exp(-POINTER_DECAY * dt);
+      pointerVelocity = { x: pointerVelocity.x * decay, y: pointerVelocity.y * decay };
       particles.forEach((particle, i) => {
-        const home = project(particle, angle, box);
         const body = bodies[i];
-        const push = pointer ? repel({ x: home.x + body.x, y: home.y + body.y }, pointer, POINTER_RADIUS) : null;
-        const force = push ? { x: push.x * particle.weight, y: push.y * particle.weight } : { x: 0, y: 0 };
+        let force = { x: 0, y: 0 };
+        if (pointer) {
+          const home = project(particle, angle, box);
+          const push = brush({ x: home.x + body.x, y: home.y + body.y }, pointer, pointerVelocity, BRUSH_RADIUS);
+          force = { x: push.x * particle.weight, y: push.y * particle.weight };
+        }
         bodies[i] = settle(body, dt, force);
       });
       draw();
@@ -97,11 +132,45 @@ export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
 
     const onPointerMove = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
-      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      const next = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      const elapsed = (event.timeStamp - lastMove) / 1000;
+      if (pointer && elapsed > 0 && elapsed < 0.1) {
+        pointerVelocity = {
+          x: 0.6 * ((next.x - pointer.x) / elapsed) + 0.4 * pointerVelocity.x,
+          y: 0.6 * ((next.y - pointer.y) / elapsed) + 0.4 * pointerVelocity.y,
+        };
+      }
+      pointer = next;
+      lastMove = event.timeStamp;
     };
     const onPointerLeave = () => {
       pointer = null;
+      pointerVelocity = { x: 0, y: 0 };
     };
+
+    controlsRef.current = {
+      spell: (text) => {
+        sequenceFor(text).forEach((base, rung) => {
+          const left = leftBases[rung];
+          const right = left + 1;
+          if (glyphs[left] === base) return;
+          glyphs[left] = base;
+          glyphs[right] = complementOf(base);
+          if (!still) {
+            bodies[left] = kick(bodies[left], SPELL_KICK * 0.5, SPELL_KICK);
+            bodies[right] = kick(bodies[right], SPELL_KICK * 0.5, SPELL_KICK);
+          }
+        });
+        if (still) draw();
+      },
+      burst: () => {
+        if (still) return;
+        bodies.forEach((body, i) => {
+          bodies[i] = kick(body, BURST_MIN, BURST_RANGE);
+        });
+      },
+    };
+
     const themeObserver = new MutationObserver(() => {
       color = getComputedStyle(root).color;
       if (still) draw();
@@ -120,13 +189,16 @@ export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
     if (!still) {
       canvas.addEventListener("pointermove", onPointerMove);
       canvas.addEventListener("pointerleave", onPointerLeave);
+      canvas.addEventListener("pointercancel", onPointerLeave);
       frame = requestAnimationFrame(tick);
     }
 
     return () => {
+      controlsRef.current = null;
       cancelAnimationFrame(frame);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
+      canvas.removeEventListener("pointercancel", onPointerLeave);
       themeObserver.disconnect();
       resizeObserver.disconnect();
     };
@@ -140,7 +212,7 @@ export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
       data-testid="helix"
       className={`relative font-mono text-text ${className ?? ""}`}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full touch-pan-y" />
     </div>
   );
 }

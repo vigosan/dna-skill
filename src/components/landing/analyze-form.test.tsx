@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AnalyzeForm } from "./analyze-form";
 
 async function submit(value: string) {
@@ -26,5 +26,28 @@ describe("AnalyzeForm", () => {
     expect(screen.getByTestId("analyze-status")).toHaveTextContent("@octocat");
     expect(screen.getByTestId("analyze-status")).toHaveTextContent(/not open yet/i);
     expect(screen.queryByTestId("analyze-error")).not.toBeInTheDocument();
+  });
+
+  it("reports every keystroke so the helix can spell the username as it is typed", async () => {
+    const onValueChange = vi.fn();
+    render(<AnalyzeForm onValueChange={onValueChange} />);
+    await userEvent.type(screen.getByTestId("analyze-input"), "oct");
+    expect(onValueChange).toHaveBeenLastCalledWith("oct");
+  });
+
+  it("announces a valid reveal so the helix can dissolve and reassemble", async () => {
+    const onReveal = vi.fn();
+    render(<AnalyzeForm onReveal={onReveal} />);
+    await userEvent.type(screen.getByTestId("analyze-input"), "github.com/octocat");
+    await userEvent.click(screen.getByTestId("analyze-submit"));
+    expect(onReveal).toHaveBeenCalledWith("octocat");
+  });
+
+  it("does not announce a reveal for invalid input", async () => {
+    const onReveal = vi.fn();
+    render(<AnalyzeForm onReveal={onReveal} />);
+    await userEvent.type(screen.getByTestId("analyze-input"), "octo_cat");
+    await userEvent.click(screen.getByTestId("analyze-submit"));
+    expect(onReveal).not.toHaveBeenCalled();
   });
 });

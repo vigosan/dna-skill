@@ -13,14 +13,21 @@ const MESSAGES: Record<Failure, string> = {
   repository: "That's a repository. Enter a profile URL or username instead.",
 };
 
-export function AnalyzeForm() {
+interface AnalyzeFormProps {
+  onValueChange?: (value: string) => void;
+  onReveal?: (username: string) => void;
+}
+
+export function AnalyzeForm({ onValueChange, onReveal }: AnalyzeFormProps) {
   const [result, setResult] = useState<UsernameResult | null>(null);
   const messageId = useId();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = new FormData(event.currentTarget).get("username");
-    setResult(parseGithubUsername(typeof value === "string" ? value : ""));
+    const parsed = parseGithubUsername(typeof value === "string" ? value : "");
+    setResult(parsed);
+    if (parsed.ok) onReveal?.(parsed.username);
   }
 
   const failed = result !== null && !result.ok;
@@ -42,6 +49,7 @@ export function AnalyzeForm() {
           autoCapitalize="none"
           spellCheck={false}
           placeholder="username"
+          onChange={(event) => onValueChange?.(event.target.value)}
           aria-invalid={failed}
           aria-describedby={result ? messageId : undefined}
           className="h-full min-w-0 flex-1 bg-transparent font-mono text-sm text-text outline-none placeholder:text-muted/60"
@@ -55,7 +63,7 @@ export function AnalyzeForm() {
           <CornerDownLeft aria-hidden className="size-3.5" />
         </button>
       </div>
-      <div id={messageId} aria-live="polite" className="mt-3 min-h-5 font-mono text-xs">
+      <div id={messageId} aria-live="polite" className="mt-3 min-h-5 text-[13px]">
         {result && !result.ok && (
           <p data-testid="analyze-error" className="text-danger">
             {MESSAGES[result.reason]}
@@ -63,7 +71,7 @@ export function AnalyzeForm() {
         )}
         {result?.ok && (
           <p data-testid="analyze-status" className="text-muted">
-            <span className="text-text">@{result.username}</span> · live analysis is not open yet.
+            <span className="font-mono text-text">@{result.username}</span> · live analysis is not open yet.
           </p>
         )}
         {!result && <p className="text-muted">Free. No signup required.</p>}

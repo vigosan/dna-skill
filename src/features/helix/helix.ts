@@ -34,17 +34,25 @@ export function createParticles(seed: string): Particle[] {
     particles.push({ kind: "strand", s, t: 1, glyph: "·", weight: weight() });
   }
 
-  for (let j = 0; j < RUNGS; j++) {
+  sequenceFor(seed).forEach((base, j) => {
     const s = (j + 0.5) / RUNGS - 0.5;
-    const base = BASES[Math.floor(random() * BASES.length)];
     particles.push({ kind: "base", s, t: 0.2, glyph: base, weight: weight() });
-    particles.push({ kind: "base", s, t: 0.8, glyph: COMPLEMENT[base], weight: weight() });
+    particles.push({ kind: "base", s, t: 0.8, glyph: complementOf(base), weight: weight() });
     for (const t of [0.4, 0.5, 0.6]) {
       particles.push({ kind: "bond", s, t, glyph: "·", weight: weight() });
     }
-  }
+  });
 
   return particles;
+}
+
+export function sequenceFor(text: string): string[] {
+  const random = mulberry32(hashSeed(`sequence:${text}`));
+  return Array.from({ length: RUNGS }, () => BASES[Math.floor(random() * BASES.length)]);
+}
+
+export function complementOf(base: string) {
+  return COMPLEMENT[base];
 }
 
 export function project(particle: Particle, angle: number, { width, height }: Box) {

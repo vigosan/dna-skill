@@ -59,3 +59,15 @@ test("keeps the helix still for visitors who prefer reduced motion", async ({ pa
   await page.waitForTimeout(400);
   expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).toBe(first);
 });
+
+test("re-spells the helix as the visitor types a username", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const canvas = page.getByTestId("helix").locator("canvas");
+  await expect(page.getByTestId("helix")).toHaveAttribute("data-ready", "");
+  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  await page.getByTestId("analyze-input").fill("octocat");
+  await expect
+    .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL()))
+    .not.toBe(before);
+});
