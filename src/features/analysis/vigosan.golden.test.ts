@@ -1,0 +1,29 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { PublishedDna } from "@/features/profiles/load";
+import { compareTechnologies, draftDna } from "./draft";
+import type { AccountSnapshot } from "./snapshot";
+
+const read = (file: string) => JSON.parse(readFileSync(path.join(process.cwd(), file), "utf8"));
+const account: AccountSnapshot = read("tests/fixtures/github/vigosan.json");
+const reviewed = PublishedDna.parse(read("profiles/vigosan/developer-dna.json"));
+
+describe("draft DNA for @vigosan, from his recorded public GitHub", () => {
+  const draft = draftDna(account);
+  const { found, missed } = compareTechnologies(draft.technologies, reviewed.technologies);
+
+  it("recovers every technology of the hand-reviewed DNA, so the engine can replace the manual reading", () => {
+    expect(missed).toEqual([]);
+  });
+
+  it("counts the same repositories as the review, except GitHub Actions in vinyl-finder, which falls outside the 24-month window", () => {
+    const differences = found.filter(({ draft: d, reference }) => d !== reference);
+    expect(differences).toEqual([{ id: "github-actions", draft: 4, reference: 5 }]);
+  });
+
+  it("finds his own agent instructions, the source the review learnt the most from", () => {
+    const files = draft.agentInstructions.map(({ repo, path: file }) => `${repo}/${file}`);
+    expect(files).toEqual(expect.arrayContaining(["dotfiles/CLAUDE.md", "welist-io/CLAUDE.md", "miguelsoro-com/CLAUDE.md"]));
+  });
+});
