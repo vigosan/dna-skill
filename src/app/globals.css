@@ -69,10 +69,6 @@ body {
   color: var(--accent-fg);
 }
 
-.ascii-art[data-animated]:not([data-ready]) pre {
-  opacity: 0;
-}
-
 .enter {
   animation: fade-up 800ms var(--ease-out) var(--enter-delay, 0ms) backwards;
 }

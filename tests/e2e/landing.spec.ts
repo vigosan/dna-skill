@@ -20,7 +20,7 @@ for (const theme of ["dark", "light"] as const) {
 
     test("reveals the helix and never scrolls sideways", async ({ page }, testInfo) => {
       await page.goto("/");
-      await expect(page.getByTestId("ascii-helix")).toHaveAttribute("data-ready", "");
+      await expect(page.getByTestId("helix")).toHaveAttribute("data-ready", "");
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
@@ -31,6 +31,12 @@ for (const theme of ["dark", "light"] as const) {
         path: `test-results/screens/landing-${testInfo.project.name}-${theme}-full.png`,
         fullPage: true,
       });
+
+      const box = (await page.getByTestId("helix").boundingBox())!;
+      await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.6);
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 12 });
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `test-results/screens/landing-${testInfo.project.name}-${theme}-scatter.png` });
     });
   });
 }
@@ -47,8 +53,9 @@ test("remembers an explicit theme choice across reloads", async ({ page }) => {
 test("keeps the helix still for visitors who prefer reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const art = page.getByTestId("ascii-art");
-  const first = await art.textContent();
-  await page.waitForTimeout(300);
-  expect(await art.textContent()).toBe(first);
+  const canvas = page.getByTestId("helix").locator("canvas");
+  await expect(page.getByTestId("helix")).toHaveAttribute("data-ready", "");
+  const first = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  await page.waitForTimeout(400);
+  expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).toBe(first);
 });

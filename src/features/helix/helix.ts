@@ -1,84 +1,67 @@
-export const ASCII_RAMP = " .:-=+*#%@";
+export type ParticleKind = "strand" | "base" | "bond";
 
-export interface HelixOptions {
-  cols: number;
-  rows: number;
-  angle: number;
+export interface Particle {
+  kind: ParticleKind;
+  s: number;
+  t: number;
+  glyph: string;
+  weight: number;
 }
 
-const CELL_WIDTH = 0.6;
-const CELL_HEIGHT = 1.2;
-const AXIS_ANGLE = (18 * Math.PI) / 180;
-const TURNS = 3.2;
-const RUNGS_PER_TURN = 11;
-const TUBE_RADIUS = 0.22;
-const STRAND_STEP = 0.12;
-const RUNG_STEP = 0.04;
+export interface Box {
+  width: number;
+  height: number;
+}
 
-export function helixFrame(seed: string, { cols, rows, angle }: HelixOptions): string[] {
+const STRAND_DOTS = 120;
+const RUNGS = 26;
+const TURNS = 2.2;
+const LENGTH_SHARE = 0.72;
+const RADIUS_SHARE = 0.12;
+const COMPLEMENT: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
+const BASES = Object.keys(COMPLEMENT);
+
+export function createParticles(seed: string): Particle[] {
   const random = mulberry32(hashSeed(seed));
-  const phase = random() * Math.PI * 2;
+  const weight = () => 0.6 + random() * 0.8;
+  const particles: Particle[] = [];
 
-  const width = cols * CELL_WIDTH;
-  const height = rows * CELL_HEIGHT;
-  const length = Math.hypot(width, height) * 1.1;
-  const radius = Math.min(width, height) * 0.26;
-  const frequency = (Math.PI * 2 * TURNS) / length;
+  for (let i = 0; i <= STRAND_DOTS; i++) {
+    const s = i / STRAND_DOTS - 0.5;
+    particles.push({ kind: "strand", s, t: 0, glyph: "·", weight: weight() });
+    particles.push({ kind: "strand", s, t: 1, glyph: "·", weight: weight() });
+  }
 
-  const axis = { x: Math.cos(AXIS_ANGLE), y: -Math.sin(AXIS_ANGLE) };
-  const normal = { x: Math.sin(AXIS_ANGLE), y: Math.cos(AXIS_ANGLE) };
-
-  const depth = Array.from({ length: rows }, () => new Array<number>(cols).fill(-Infinity));
-  const light = Array.from({ length: rows }, () => new Array<number>(cols).fill(0));
-
-  const plot = (x: number, y: number, z: number, intensity: number) => {
-    const col = Math.floor(x / CELL_WIDTH);
-    const row = Math.floor(y / CELL_HEIGHT);
-    if (row < 0 || row >= rows || col < 0 || col >= cols || z <= depth[row][col]) return;
-    depth[row][col] = z;
-    light[row][col] = intensity;
-  };
-
-  const strandPoint = (s: number, strand: number) => {
-    const theta = frequency * s + angle + phase + strand * Math.PI;
-    const offset = radius * Math.cos(theta);
-    return {
-      x: width / 2 + axis.x * s + normal.x * offset,
-      y: height / 2 + axis.y * s + normal.y * offset,
-      z: Math.sin(theta),
-    };
-  };
-
-  const rungSpacing = length / (TURNS * RUNGS_PER_TURN);
-  const rungOffset = random() * rungSpacing;
-  for (let s = -length / 2 + rungOffset; s < length / 2; s += rungSpacing) {
-    if (random() < 0.12) continue;
-    const a = strandPoint(s, 0);
-    const b = strandPoint(s, 1);
-    for (let t = 0; t <= 1; t += RUNG_STEP) {
-      const z = a.z + (b.z - a.z) * t;
-      plot(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, z - 0.05, 0.22 + 0.33 * ((z + 1) / 2));
+  for (let j = 0; j < RUNGS; j++) {
+    const s = (j + 0.5) / RUNGS - 0.5;
+    const base = BASES[Math.floor(random() * BASES.length)];
+    particles.push({ kind: "base", s, t: 0.2, glyph: base, weight: weight() });
+    particles.push({ kind: "base", s, t: 0.8, glyph: COMPLEMENT[base], weight: weight() });
+    for (const t of [0.4, 0.5, 0.6]) {
+      particles.push({ kind: "bond", s, t, glyph: "·", weight: weight() });
     }
   }
 
-  for (let s = -length / 2; s < length / 2; s += STRAND_STEP) {
-    for (const strand of [0, 1]) {
-      const point = strandPoint(s, strand);
-      const intensity = 0.3 + 0.7 * ((point.z + 1) / 2);
-      for (let spread = -1; spread <= 1; spread += 0.25) {
-        const bulge = Math.sqrt(1 - spread * spread);
-        const offset = spread * TUBE_RADIUS * radius;
-        plot(
-          point.x + normal.x * offset,
-          point.y + normal.y * offset,
-          point.z + bulge * TUBE_RADIUS,
-          intensity * (0.55 + 0.45 * bulge),
-        );
-      }
-    }
-  }
+  return particles;
+}
 
-  return light.map((row) => row.map((value) => ASCII_RAMP[Math.round(value * (ASCII_RAMP.length - 1))]).join(""));
+export function project(particle: Particle, angle: number, { width, height }: Box) {
+  const diagonal = Math.hypot(width, height);
+  const axis = { x: width / diagonal, y: -height / diagonal };
+  const normal = { x: height / diagonal, y: width / diagonal };
+  const length = diagonal * LENGTH_SHARE;
+  const radius = Math.min(width, height) * RADIUS_SHARE;
+  const theta = Math.PI * 2 * TURNS * particle.s + angle;
+
+  const offset = radius * Math.cos(theta) * (1 - 2 * particle.t);
+  const depth = Math.sin(theta) * (1 - 2 * particle.t);
+  const along = particle.s * length;
+
+  return {
+    x: width / 2 + axis.x * along + normal.x * offset,
+    y: height / 2 + axis.y * along + normal.y * offset,
+    depth: (depth + 1) / 2,
+  };
 }
 
 function hashSeed(seed: string) {

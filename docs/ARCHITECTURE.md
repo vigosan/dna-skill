@@ -139,12 +139,12 @@ The archetype and skill registry catalogs are **code** (versioned in git), not t
 
 ## Helix (signature visual)
 
-The signature visual is an **ASCII DNA double helix**, monospace and monochrome:
+A DNA double helix drawn as particles on a `<canvas>`:
 
-- `features/helix/helix.ts` → `helixFrame(seed, { cols, rows, angle })`: a 3D double helix (two shaded tube strands plus base-pair rungs) on a near-horizontal axis. It is projected onto a character grid (cell 0.6 × 1.2 em) with a z-buffer, and depth maps to the ramp ` .:-=+*#%@`.
-- The seed (`fingerprintSeed` for profiles) sets the phase and which rungs appear. Same seed and angle → same frame, so it is server-rendered and exists without JavaScript.
-- Animation is just a changing `angle`; `<AsciiHelix>` adds the decode entrance and pointer-controlled rotation speed.
-- Social cards render a still frame with Satori.
+- `features/helix/helix.ts`: `createParticles(seed)` (strand dots, base-pair glyphs and bond dots; the seed sets the base sequence) and `project(particle, angle, box)` → screen position and depth.
+- `features/helix/physics.ts`: `settle` (a critically damped spring pulling each particle home) and `repel` (cursor force with quadratic falloff).
+- `<HelixCanvas>`: particles assemble from a scatter on load, the helix rotates slowly, and the cursor scatters particles, which settle back. It pauses offscreen; reduced motion draws one still frame.
+- Social cards render a still frame with Satori (SVG circles + text).
 
 ## Theming: light and dark
 

@@ -14,8 +14,8 @@ Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled �
 | Step | Done when |
 |---|---|
 | ✅ Scaffold Next.js + Tailwind v4 + Vitest + Playwright, theme tokens, Geist | `pnpm build`, `pnpm test`, `pnpm lint` green; dark/light/system toggle with no flash |
-| ✅ Deterministic ASCII DNA helix (`features/helix`) | Unit tests: same seed → identical paths; different seeds → different paths; reduced motion respected |
-| 🧪 Minimal landing: hero with rotating ASCII DNA helix, one-line form (validates usernames, says live analysis is not open), three steps, footer. Sign in disabled (“soon”) | Playwright screenshots desktop + mobile × dark + light, compared against `01-landing.png` |
+| ✅ Particle DNA helix with spring physics (`features/helix`) | Unit tests: deterministic per seed, complementary base pairs, stays in bounds, spring settles without overshoot, cursor repulsion |
+| 🧪 Minimal landing: hero with a particle DNA helix that scatters under the cursor, one-line form (validates usernames, says live analysis is not open), three steps, footer. Sign in disabled (“soon”) | Playwright screenshots desktop + mobile × dark + light, compared against `01-landing.png` |
 | Analysis screen (driven by a fake job state machine) | Every stage/error state renderable: invalid user, empty profile, rate limit, insufficient evidence, network failure |
 | Result / profile page, skills page, card templates (`next/og`), dashboard shell | Screenshots match mockups 03–06 in both themes |
 

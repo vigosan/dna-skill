@@ -36,9 +36,10 @@ Rules:
 
 - Tokens: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
 - No animation library. Hero text enters with a short CSS stagger.
-- The signature visual is a rotating ASCII DNA double helix (`features/helix/helix.ts`). It decodes from noise outward from the centre (~1.3 s), then rotates steadily; the cursor's horizontal position speeds it up or reverses it, smoothed so it never jumps. It pauses offscreen.
-- Reduced motion: a still frame and text fades only.
+- The signature visual is a DNA double helix drawn as particles on a canvas: strands are dots, rungs are base pairs (A–T, G–C) in mono, and opacity encodes depth.
+- On load the particles assemble from a scatter. The helix then turns slowly. The cursor pushes particles away, and they drift home on a critically damped spring (response 0.9 s, no overshoot).
+- Reduced motion: a single still frame, no scatter, text fades only.
 
 ## Layout
 
-Minimal by product decision (2026-11-25): one screen with the hero (headline, one-line form, full-width helix), three one-line steps and a one-line footer. No marketing sections. Add content only when it earns its place.
+Minimal by product decision (2026-11-25): one screen with the hero (headline, one-line form, helix), three one-line steps and a one-line footer. No marketing sections. Add content only when it earns its place.
