@@ -18,10 +18,9 @@ for (const theme of ["dark", "light"] as const) {
       expect(themes[0]).toBe(theme);
     });
 
-    test("reveals the fingerprint, labels example output and never scrolls sideways", async ({ page }, testInfo) => {
+    test("reveals the helix and never scrolls sideways", async ({ page }, testInfo) => {
       await page.goto("/");
-      await expect(page.getByTestId("ascii-fingerprint")).toHaveAttribute("data-ready", "");
-      await expect(page.getByText(/example output · fictional/i)).toBeVisible();
+      await expect(page.getByTestId("ascii-helix")).toHaveAttribute("data-ready", "");
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
@@ -45,7 +44,7 @@ test("remembers an explicit theme choice across reloads", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("shows the final fingerprint without decoding for visitors who prefer reduced motion", async ({ page }) => {
+test("keeps the helix still for visitors who prefer reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const art = page.getByTestId("ascii-art");

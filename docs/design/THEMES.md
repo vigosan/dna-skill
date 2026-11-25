@@ -36,9 +36,9 @@ Rules:
 
 - Tokens: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
 - No animation library. Hero text enters with a short CSS stagger.
-- The fingerprint is ASCII (`features/fingerprint/ascii.ts`): it decodes from noise outward from the core (~1.5 s), shimmers slightly at rest, and scrambles glyphs near the cursor. It pauses offscreen.
-- Reduced motion: the final art renders statically and text only fades.
+- The signature visual is a rotating ASCII DNA double helix (`features/helix/helix.ts`). It decodes from noise outward from the centre (~1.3 s), then rotates steadily; the cursor's horizontal position speeds it up or reverses it, smoothed so it never jumps. It pauses offscreen.
+- Reduced motion: a still frame and text fades only.
 
 ## Layout
 
-Minimal by product decision (2026-11-25): one screen with the hero (headline, one-line form, fingerprint), three one-line steps and a one-line footer. No marketing sections. Add content only when it earns its place.
+Minimal by product decision (2026-11-25): one screen with the hero (headline, one-line form, full-width helix), three one-line steps and a one-line footer. No marketing sections. Add content only when it earns its place.

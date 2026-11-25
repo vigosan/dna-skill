@@ -137,14 +137,14 @@ The archetype and skill registry catalogs are **code** (versioned in git), not t
 
 **Retention:** `analysis_jobs.partial` and working caches 24 h; unclaimed `dna_versions` 14 days; repository snapshots 30 days unless referenced by a published version; events 13 months, no IPs stored (hashed with a daily salt for rate limits only).
 
-## Fingerprint (signature visual)
+## Helix (signature visual)
 
-The fingerprint is **ASCII art**, monospace and monochrome:
+The signature visual is an **ASCII DNA double helix**, monospace and monochrome:
 
-- `features/fingerprint/fingerprint.ts` → `sampleRings(seed)`: nested closed curves from a `mulberry32` PRNG seeded with `fingerprintSeed`. The core has `lobes` lobes (archetype-derived), and rings stay evenly spaced and never cross.
-- `features/fingerprint/ascii.ts` → `asciiFingerprint(seed, { cols, rows })`: samples those rings on a character grid (cell 0.6 × 1.2 em) and maps band intensity to the ramp ` .:-=+*#%@`.
-- Same seed → same art; it is server-rendered, so the mark exists without JavaScript. `<AsciiFingerprint>` adds the decode/shimmer/cursor motion on top.
-- Social cards render the same grid with Satori.
+- `features/helix/helix.ts` → `helixFrame(seed, { cols, rows, angle })`: a 3D double helix (two shaded tube strands plus base-pair rungs) on a near-horizontal axis. It is projected onto a character grid (cell 0.6 × 1.2 em) with a z-buffer, and depth maps to the ramp ` .:-=+*#%@`.
+- The seed (`fingerprintSeed` for profiles) sets the phase and which rungs appear. Same seed and angle → same frame, so it is server-rendered and exists without JavaScript.
+- Animation is just a changing `angle`; `<AsciiHelix>` adds the decode entrance and pointer-controlled rotation speed.
+- Social cards render a still frame with Satori.
 
 ## Theming: light and dark
 

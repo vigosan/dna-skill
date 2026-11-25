@@ -69,7 +69,7 @@ body {
   color: var(--accent-fg);
 }
 
-.ascii-fingerprint[data-animated]:not([data-ready]) pre {
+.ascii-art[data-animated]:not([data-ready]) pre {
   opacity: 0;
 }
 
