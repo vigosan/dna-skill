@@ -13,6 +13,7 @@ export interface PackageManifest {
 
 export interface RepositorySnapshot extends RepositorySummary {
   paths: string[];
+  truncated?: boolean;
   packages: PackageManifest[];
 }
 
@@ -20,5 +21,6 @@ export interface AccountSnapshot {
   username: string;
   collectedAt: string;
   repositories: RepositorySummary[];
+  excluded: { repo: string; reason: string }[];
   snapshots: RepositorySnapshot[];
 }
