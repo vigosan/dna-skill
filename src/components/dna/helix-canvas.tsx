@@ -9,13 +9,13 @@ interface HelixCanvasProps {
   seed: string;
   label: string;
   sequence?: string;
-  pulse?: number;
+  built?: number;
   className?: string;
 }
 
 interface Controls {
   spell: (text: string) => void;
-  burst: () => void;
+  build: (share: number) => void;
 }
 
 const ROTATION_SPEED = 0.32;
@@ -24,11 +24,12 @@ const POINTER_DECAY = 10;
 const SCATTER_MIN = 40;
 const SCATTER_RANGE = 160;
 const SPELL_KICK = 90;
-const BURST_MIN = 250;
-const BURST_RANGE = 350;
 const MAX_STEP = 1 / 30;
+const BUILD_RATE = 3;
+const BUILD_EDGE = 0.06;
+const UNBUILT_ALPHA = 0.08;
 
-export function HelixCanvas({ seed, label, sequence = "", pulse = 0, className }: HelixCanvasProps) {
+export function HelixCanvas({ seed, label, sequence = "", built = 1, className }: HelixCanvasProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlsRef = useRef<Controls | null>(null);
@@ -40,9 +41,11 @@ export function HelixCanvas({ seed, label, sequence = "", pulse = 0, className }
     controlsRef.current?.spell(sequence || seed);
   }, [sequence, seed]);
 
+  const builtRef = useRef(built);
   useEffect(() => {
-    if (pulse > 0) controlsRef.current?.burst();
-  }, [pulse]);
+    builtRef.current = built;
+    controlsRef.current?.build(built);
+  }, [built]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -60,6 +63,8 @@ export function HelixCanvas({ seed, label, sequence = "", pulse = 0, className }
     let pointerVelocity: Vector = { x: 0, y: 0 };
     let lastMove = 0;
     let angle = 0;
+    let shown = builtRef.current;
+    let target = builtRef.current;
     let frame = 0;
     let last = performance.now();
 
@@ -94,7 +99,8 @@ export function HelixCanvas({ seed, label, sequence = "", pulse = 0, className }
         const home = project(particle, angle, box);
         const x = home.x + bodies[i].x;
         const y = home.y + bodies[i].y;
-        const alpha = (0.12 + 0.78 * home.depth) * home.fade;
+        const visible = Math.min(1, Math.max(0, (shown - (particle.s + 0.5)) / BUILD_EDGE + 1));
+        const alpha = (0.12 + 0.78 * home.depth) * home.fade * (UNBUILT_ALPHA + (1 - UNBUILT_ALPHA) * visible);
         if (particle.kind === "base") {
           context.globalAlpha = alpha * 0.75;
           context.font = `${(7 + 2 * home.depth).toFixed(1)}px ${font}`;
@@ -115,6 +121,7 @@ export function HelixCanvas({ seed, label, sequence = "", pulse = 0, className }
       last = now;
       if (root.hasAttribute("data-offscreen")) return;
       angle += ROTATION_SPEED * dt;
+      shown += (target - shown) * (1 - Math.exp(-BUILD_RATE * dt));
       const decay = Math.exp(-POINTER_DECAY * dt);
       pointerVelocity = { x: pointerVelocity.x * decay, y: pointerVelocity.y * decay };
       particles.forEach((particle, i) => {
@@ -163,11 +170,12 @@ export function HelixCanvas({ seed, label, sequence = "", pulse = 0, className }
         });
         if (still) draw();
       },
-      burst: () => {
-        if (still) return;
-        bodies.forEach((body, i) => {
-          bodies[i] = kick(body, BURST_MIN, BURST_RANGE);
-        });
+      build: (share) => {
+        target = share;
+        if (still) {
+          shown = share;
+          draw();
+        }
       },
     };
 

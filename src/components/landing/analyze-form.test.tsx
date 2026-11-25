@@ -21,10 +21,10 @@ describe("AnalyzeForm", () => {
     expect(screen.getByTestId("analyze-input")).toHaveAttribute("aria-invalid", "true");
   });
 
-  it("says plainly that live analysis is not open yet instead of faking a result", async () => {
+  it("confirms which account it is opening, so the visitor knows the input was understood", async () => {
     await submit("https://github.com/octocat");
     expect(screen.getByTestId("analyze-status")).toHaveTextContent("@octocat");
-    expect(screen.getByTestId("analyze-status")).toHaveTextContent(/not open yet/i);
+    expect(screen.getByTestId("analyze-status")).toHaveTextContent(/opening/i);
     expect(screen.queryByTestId("analyze-error")).not.toBeInTheDocument();
   });
 

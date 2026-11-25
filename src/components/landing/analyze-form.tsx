@@ -71,7 +71,7 @@ export function AnalyzeForm({ onValueChange, onReveal }: AnalyzeFormProps) {
         )}
         {result?.ok && (
           <p data-testid="analyze-status" className="text-muted">
-            <span className="font-mono text-text">@{result.username}</span> · live analysis is not open yet.
+            <span className="font-mono text-text">@{result.username}</span> · opening…
           </p>
         )}
         {!result && <p className="text-muted">Free. No signup required.</p>}

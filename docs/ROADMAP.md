@@ -16,7 +16,7 @@ Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled �
 | ✅ Scaffold Next.js + Tailwind v4 + Vitest + Playwright, theme tokens, Geist | `pnpm build`, `pnpm test`, `pnpm lint` green; dark/light/system toggle with no flash |
 | ✅ Particle DNA helix with spring physics (`features/helix`) | Unit tests: deterministic per seed, complementary base pairs, stays in bounds, spring settles without overshoot, cursor repulsion |
 | 🧪 Minimal landing: hero with a particle DNA helix that the cursor or a finger brushes apart and that spells the typed username, one-line form (validates usernames, says live analysis is not open), three steps (read, ask, install), a real consented profile (@vigosan) with each rule labelled confirmed/observed, footer. Sign in hidden until it works | Playwright screenshots desktop + mobile × dark + light, compared against `01-landing.png` |
-| Analysis screen (driven by a fake job state machine) | Every stage/error state renderable: invalid user, empty profile, rate limit, insufficient evidence, network failure |
+| 🧪 Analysis screen at `/analysis/preview-<username>`: pure job reducer + simulated timeline labelled “preview · simulated”, helix builds with completed stages, scenarios via `?scenario=` (not-found, empty, rate-limited, insufficient-evidence, network). Phase 2 swaps the simulator for polling `/api/analysis/[jobId]` | Every stage/error state renderable: invalid user, empty profile, rate limit, insufficient evidence, network failure |
 | Result / profile page, skills page, card templates (`next/og`), dashboard shell | Screenshots match mockups 03–06 in both themes |
 
 ## Phase 2: real intelligence engine 📋
