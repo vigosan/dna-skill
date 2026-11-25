@@ -17,10 +17,20 @@ export interface RepositorySnapshot extends RepositorySummary {
   packages: PackageManifest[];
 }
 
+export interface InstructionFile {
+  repo: string;
+  path: string;
+  scope: "global" | "project";
+  text: string;
+  truncated: boolean;
+  redactions: number;
+}
+
 export interface AccountSnapshot {
   username: string;
   collectedAt: string;
   repositories: RepositorySummary[];
   excluded: { repo: string; reason: string }[];
   snapshots: RepositorySnapshot[];
+  instructions: InstructionFile[];
 }

@@ -1,3 +1,5 @@
+import { findAgentInstructions } from "@/features/analysis/detectors/agent-instructions";
+import { cleanInstructions } from "@/features/analysis/instructions/clean";
 import { dependencyNames, isReadablePath } from "@/features/analysis/manifest";
 import { selectRepositories } from "@/features/analysis/select";
 import type { AccountSnapshot, RepositorySnapshot, RepositorySummary } from "@/features/analysis/snapshot";
@@ -5,6 +7,7 @@ import type { AccountSnapshot, RepositorySnapshot, RepositorySummary } from "@/f
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";
 const MAX_MANIFESTS = 10;
+const MAX_INSTRUCTION_FILES = 24;
 
 interface ApiRepository {
   name: string;
@@ -22,6 +25,18 @@ export async function collectAccount(username: string, { now, max }: { now: Date
   const repositories = await listOwnedRepositories(username);
   const { selected, excluded } = selectRepositories(repositories, { now, max });
   const snapshots = await Promise.all(selected.map((repository) => snapshotRepository(username, repository)));
+  const branches = new Map(selected.map((repository) => [repository.name, repository.branch]));
+  const instructionFiles = findAgentInstructions(snapshots)
+    .toSorted((a, b) => (a.scope === b.scope ? 0 : a.scope === "global" ? -1 : 1))
+    .slice(0, MAX_INSTRUCTION_FILES);
+  const instructions = await Promise.all(
+    instructionFiles.map(async ({ repo, path, scope }) => ({
+      repo,
+      path,
+      scope,
+      ...cleanInstructions(await raw(username, repo, branches.get(repo)!, path)),
+    })),
+  );
 
   return {
     username,
@@ -29,6 +44,7 @@ export async function collectAccount(username: string, { now, max }: { now: Date
     repositories: repositories.map(({ name, fork, archived, pushedAt, size }) => ({ name, fork, archived, pushedAt, size })),
     excluded,
     snapshots,
+    instructions: instructions.filter(({ text }) => text.length > 0),
   };
 }
 

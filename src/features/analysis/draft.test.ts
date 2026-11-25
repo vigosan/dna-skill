@@ -22,6 +22,7 @@ const account: AccountSnapshot = {
     snapshot("app", { paths: ["CLAUDE.md"], packages: [{ path: "package.json", dependencies: ["react"] }] }),
     snapshot("huge", { truncated: true, packages: [{ path: "package.json", dependencies: ["react"] }] }),
   ],
+  instructions: [],
 };
 
 describe("draftDna", () => {

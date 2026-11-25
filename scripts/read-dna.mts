@@ -1,10 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { gateway } from "ai";
 import { compareTechnologies, draftDna } from "@/features/analysis/draft";
+import { extractRules } from "@/features/analysis/instructions/extract";
 import type { AccountSnapshot } from "@/features/analysis/snapshot";
 import { parseGithubUsername } from "@/features/github/username";
 import { loadProfile } from "@/features/profiles/load";
+import { MODELS } from "@/lib/ai/models";
 import { collectAccount } from "@/lib/github/collect";
 
 const { values, positionals } = parseArgs({
@@ -13,12 +16,13 @@ const { values, positionals } = parseArgs({
     max: { type: "string", default: "12" },
     record: { type: "string" },
     from: { type: "string" },
+    rules: { type: "boolean", default: false },
   },
 });
 
 const parsed = parseGithubUsername(positionals[0] ?? "");
 if (!parsed.ok) {
-  console.error("Usage: pnpm dna:read <github-username> [--max 12] [--record file.json] [--from file.json]");
+  console.error("Usage: pnpm dna:read <github-username> [--max 12] [--record file.json] [--from file.json] [--rules]");
   process.exit(1);
 }
 const username = parsed.username;
@@ -39,7 +43,9 @@ console.log(`\n@${username} · ${draft.scope.reposAnalysed} of ${draft.scope.rep
 console.log("technologies (observed)");
 draft.technologies.forEach(({ id, repoCount, confidence }) => console.log(`  ${id.padEnd(18)} ${String(repoCount).padStart(2)} repos  ${confidence}`));
 console.log("\nagent instructions written by the developer");
-draft.agentInstructions.forEach(({ repo, path: file }) => console.log(`  ${repo}/${file}`));
+account.instructions.forEach(({ repo, path: file, scope, text, redactions }) =>
+  console.log(`  ${scope.padEnd(7)} ${repo}/${file}  ${text.length} chars${redactions ? `, ${redactions} secrets redacted` : ""}`),
+);
 console.log("\nexcluded");
 const reasons = Map.groupBy(draft.scope.reposExcluded, ({ reason }) => reason);
 reasons.forEach((repos, reason) => console.log(`  ${reason.padEnd(11)} ${repos.length}`));
@@ -54,4 +60,25 @@ if (reference) {
   found.forEach(({ id, draft: d, reference: r }) => console.log(`    ${id.padEnd(18)} draft ${d}  reviewed ${r}`));
   console.log(`  missed  ${missed.map(({ id }) => id).join(", ") || "none"}`);
   console.log(`  extra   ${extra.map(({ id, draft: d }) => `${id} (${d})`).join(", ") || "none"}`);
+}
+
+if (values.rules) {
+  const sources = account.instructions.map((file, i) => ({ id: `s${i + 1}`, ...file }));
+  const { rules, dropped, usage, generationId } = await extractRules({ sources, model: MODELS.synthesize });
+  for (const scope of ["global", "project"] as const) {
+    console.log(`\nconfirmed rules (${scope})`);
+    rules
+      .filter((rule) => rule.scope === scope)
+      .forEach((rule) => console.log(`  [${rule.category}] ${rule.statement}  <- ${rule.sources.map((s) => `${s.repo}/${s.path}`).join(", ")}`));
+  }
+  console.log(`\ndropped: ${dropped.projectFacts} project facts, ${dropped.unsourced} unsourced`);
+  console.log(`tokens: ${usage.inputTokens} in, ${usage.outputTokens} out (${MODELS.synthesize})`);
+  if (generationId) {
+    const generation = await gateway.getGenerationInfo({ id: generationId }).catch(() => null);
+    console.log(generation ? `cost: $${generation.totalCost.toFixed(4)}` : "cost: not available yet");
+  }
+  if (reference) {
+    console.log("\nconfirmed preferences in the reviewed DNA");
+    reference.dna.confirmedPreferences.forEach(({ statement, source }) => console.log(`  ${statement}  (${source})`));
+  }
 }

@@ -26,4 +26,10 @@ describe("draft DNA for @vigosan, from his recorded public GitHub", () => {
     const files = draft.agentInstructions.map(({ repo, path: file }) => `${repo}/${file}`);
     expect(files).toEqual(expect.arrayContaining(["dotfiles/dot_claude/CLAUDE.md.tmpl", "welist-io/CLAUDE.md", "miguelsoro-com/CLAUDE.md"]));
   });
+
+  it("keeps the text of his global rules and drops files that only held framework boilerplate", () => {
+    const files = account.instructions.map(({ repo, path: file, scope }) => `${scope} ${repo}/${file}`);
+    expect(files).toContain("global dotfiles/dot_claude/CLAUDE.md.tmpl");
+    expect(files.filter((file) => file.includes("roios/"))).toEqual([]);
+  });
 });
