@@ -170,10 +170,40 @@ The spec sketches `engineeringPatterns`, `architecturePreferences`, `codingConve
 | Projection | Function | Rule |
 |---|---|---|
 | Public profile | `toPublicDNA(dna)` | Drops every item with `visibility: "private"`, drops `rejected` items, drops evidence `sources` from private repos |
-| Fingerprint seed | `sha256(canonicalJSON(toPublicDNA(dna)))` minus timestamps | Same version → same fingerprint; private data never influences the public graphic |
+| Helix | `helixFromDna(publicDna)`, see [The helix is the DNA](#the-helix-is-the-dna) | Same content → same helix; private data never influences the public graphic |
 | Social card | archetype, top 3 technologies by `repoCount`, verified counts (repos analysed, skills generated) | Only counts that exist in `scope` |
 | Skills | see [SKILL-REGISTRY.md](./SKILL-REGISTRY.md) | Only `accepted`/`unreviewed` items with confidence ≥ the skill's threshold |
 | Comparison | intersection/difference of two public projections | Never ranks |
+
+## The helix is the DNA
+
+Every person has one DNA, so every person has one helix. The figure on a profile and its cards is drawn from the content of the published DNA, never from the username: two people with the same username history but different work look different, and when a DNA changes, its helix changes with it.
+
+A double helix has two strands, and dna uses both:
+
+| Strand | Comes from | Status |
+|---|---|---|
+| Technical | The public DNA read from GitHub, the developer's own instructions and the interview | Drawn |
+| Human | Validated questionnaires (for example the public-domain IPIP Big Five), never invented tests | Pending: drawn faint until a human DNA exists |
+
+### How the technical strand is spelled
+
+The helix has 22 rungs, read from the bottom-left end. Each rung's left base (A, C, G, T) carries two bits:
+
+| Rungs | Gene | Why |
+|---|---|---|
+| 1–2 | Primary archetype (its position in the catalog) | People with the same archetype share the start of their sequence |
+| 3–4 | Secondary archetype (repeats the primary when there is none) | Same |
+| 5–12 | Top four technologies by `repoCount` (ties by id), two bases each from a hash of the id | People who build with the same tools share these bases |
+| 13–22 | The content hash | Makes the sequence personal |
+
+The content hash is `sha256` of the canonical JSON of the public DNA without `createdAt`, so a re-publish of the same content keeps the same helix. The full hash also seeds the particles' fine variation.
+
+Rules:
+- The archetype catalog is part of this contract: append new archetypes, never reorder them, or every helix changes.
+- The visible sequence carries 44 bits. That separates people at a glance but cannot guarantee two strangers never match; the identity is the full hash, not the drawing.
+- The human strand stays faint until it has data. When it does, it will carry its own bases, which ends strict A–T / G–C pairing on the profile helix. That trade-off gets decided with the human DNA, not before.
+- The landing and the analysis preview have no DNA yet, so their helix still spells the typed username.
 
 ## Versioning
 

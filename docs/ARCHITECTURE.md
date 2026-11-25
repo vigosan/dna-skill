@@ -144,6 +144,7 @@ A DNA double helix drawn as particles on a `<canvas>`:
 - `features/helix/helix.ts`: `createParticles(seed)` (strand dots, base-pair glyphs and bond dots; the seed sets the base sequence) and `project(particle, angle, box)` → screen position and depth.
 - `features/helix/physics.ts`: `settle` (a critically damped spring pulling each particle home) and `repel` (cursor force with quadratic falloff).
 - `<HelixCanvas>`: particles assemble from a scatter on load, the helix rotates slowly, and the cursor scatters particles, which settle back. It pauses offscreen; reduced motion draws one still frame.
+- `features/helix/from-dna.ts`: `helixFromDna(dna)` turns a public DNA into the helix's seed and bases (see DEVELOPER-DNA.md, “The helix is the DNA”). Profiles and cards draw that; the landing spells the typed username.
 - Social cards render a still frame with Satori (SVG circles + text).
 
 ## Theming: light and dark
