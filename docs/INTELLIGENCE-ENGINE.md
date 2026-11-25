@@ -1,6 +1,18 @@
 # Intelligence engine
 
-> Status: **planned** (Phase 0). Nothing below is implemented yet.
+> Status: **first slice implemented** (2026-11-25): A1, A2 (paths and `package.json` only), A3 (finding the files, not reading them) and B (technologies). Run it with `pnpm dna:read <username>`.
+
+## Implemented so far, and how it differs from the plan below
+
+| Piece | Where | Simplification, to revisit |
+|---|---|---|
+| A1 selection | `features/analysis/select.ts` | Owned public repos only; ranked by `pushedAt` as a stand-in for own-commit recency until attribution (A2 commit stats) exists. Window 24 months, default 12 repos (`--max`) |
+| A2 snapshot | `lib/github/collect.ts` | Plain `fetch` to the REST API and raw.githubusercontent.com, not Octokit or a GitHub App yet. Reads the file tree and up to 10 `package.json` files per repo; stores dependency names only, never file contents |
+| A3 agent instructions | `features/analysis/detectors/agent-instructions.ts` | Finds CLAUDE.md, AGENTS.md, SKILL.md and `.cursor/rules`; doesn't read or parse them yet |
+| B technologies | `features/analysis/detectors/technologies.ts` | Rules as data over dependencies and paths. Confidence from repo counts only (1 low, 2 medium, 3+ high); the 6-month spread rule is not applied |
+| Draft + comparison | `features/analysis/draft.ts`, `scripts/read-dna.mts` | Prints the draft and compares it with `profiles/<username>` when one exists |
+
+**First result (@vigosan, recorded in `tests/fixtures/github/vigosan.json`):** all 10 technologies of the hand-reviewed DNA found, 9 with the same repo count. The one difference (GitHub Actions 4 vs 5) is the selection window: the manual review included `vinyl-finder`, pushed 17 days before the 24-month window. It also finds 9 agent instruction files.
 
 The engine turns a GitHub account into a validated [Developer DNA](./DEVELOPER-DNA.md). It is plain TypeScript in `src/features/analysis/*`, with no dependency on Next.js, the database or a specific AI provider. Each stage is a pure-ish function with typed input/output, so it can be unit-tested with recorded GitHub fixtures.
 

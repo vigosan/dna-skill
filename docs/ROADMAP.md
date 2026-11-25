@@ -23,7 +23,7 @@ Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled �
 | Dashboard shell | Screenshots match mockups 03–06 in both themes |
 
 ## Phase 2: real intelligence engine 📋
-Hand-built proof of concept done for @vigosan (`profiles/vigosan/`). GitHub collection → developer-authored instructions → detectors → LLM interpretation → interview (4–6 questions, part of the MVP: the proof of concept showed code alone gets the DNA wrong) → DNA assembly → archetypes → skill matching/generation, with recorded fixtures, the golden set and the behavioural eval. **Done when** a real username produces a validated DNA and at least one spec-valid skill, with per-analysis cost measured.
+Hand-built proof of concept done for @vigosan (`profiles/vigosan/`). ✅ First slice: `pnpm dna:read <username>` selects public repos, detects technologies and finds agent instructions without an LLM; for @vigosan it recovers all 10 reviewed technologies (see INTELLIGENCE-ENGINE.md). Next: read the agent instructions (A3), attribution, patterns (C), interview, assembly. GitHub collection → developer-authored instructions → detectors → LLM interpretation → interview (4–6 questions, part of the MVP: the proof of concept showed code alone gets the DNA wrong) → DNA assembly → archetypes → skill matching/generation, with recorded fixtures, the golden set and the behavioural eval. **Done when** a real username produces a validated DNA and at least one spec-valid skill, with per-analysis cost measured.
 
 ## Phase 3: persistence and sharing 📋
 Neon + Drizzle, Auth.js via GitHub App, claim/publish, card + badge endpoints, ZIP downloads, analytics events, privacy controls, data deletion.
