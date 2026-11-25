@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   outputFileTracingIncludes: {
     "/api/skills/\\[username\\]": ["./profiles/**/*"],
+    "/u/\\[username\\]/**": ["./profiles/**/*", "./src/assets/fonts/*"],
     "/u/\\[username\\]": ["./profiles/**/*"],
     "/analysis/\\[jobId\\]": ["./profiles/**/*"],
   },
