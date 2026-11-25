@@ -29,7 +29,7 @@ describe("draftDna", () => {
 
   it("brings together technologies and the developer's own agent instructions", () => {
     expect(draft.technologies.map(({ id, repoCount }) => [id, repoCount])).toEqual([["react", 2]]);
-    expect(draft.agentInstructions).toEqual([{ repo: "app", path: "CLAUDE.md", kind: "claude" }]);
+    expect(draft.agentInstructions).toEqual([{ repo: "app", path: "CLAUDE.md", kind: "claude", scope: "project" }]);
   });
 
   it("states its scope with real counts and the reasons repositories were left out", () => {

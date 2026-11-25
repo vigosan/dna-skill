@@ -24,6 +24,6 @@ describe("draft DNA for @vigosan, from his recorded public GitHub", () => {
 
   it("finds his own agent instructions, the source the review learnt the most from", () => {
     const files = draft.agentInstructions.map(({ repo, path: file }) => `${repo}/${file}`);
-    expect(files).toEqual(expect.arrayContaining(["dotfiles/CLAUDE.md", "welist-io/CLAUDE.md", "miguelsoro-com/CLAUDE.md"]));
+    expect(files).toEqual(expect.arrayContaining(["dotfiles/dot_claude/CLAUDE.md.tmpl", "welist-io/CLAUDE.md", "miguelsoro-com/CLAUDE.md"]));
   });
 });
