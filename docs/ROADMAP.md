@@ -30,4 +30,6 @@ Neon + Drizzle, Auth.js via GitHub App, claim/publish, card + badge endpoints, Z
 Security checklist (SECURITY.md), accessibility audit, performance, spend caps, error handling, deployment docs, Show HN.
 
 ## After MVP (designed for, not built)
+Scannable DNA code (parked 2026-11-25): the helix as a code that opens a profile. Requirement: any phone's native camera must read it, so it has to be a standard QR (styled with the helix's dots and letters), not a proprietary code that needs our own scanner.
+
 Living Skills (webhooks, incremental analysis, proposed updates) · developer interview · explore + comparisons · private repo analysis (Pro) · Teams · Marketplace · CLI (`npx devdna …`, name availability to check) · GitLab.
