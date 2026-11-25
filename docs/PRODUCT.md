@@ -26,6 +26,17 @@ Not a résumé generator, not a stats dashboard. The output is a useful artifact
 5. To share or publish: sign in with GitHub as that user → profile becomes `/@username` with card, badge and share links.
 6. Owner dashboard: visibility, repositories, skills approval, archetype correction, delete data.
 
+## Sources of a Developer DNA
+
+Code shows what someone does; it doesn't show why. In order of signal:
+
+1. **Instructions the developer already wrote for agents:** CLAUDE.md, AGENTS.md, existing skills. These are their rules in their own words.
+2. **Interview:** 4–6 questions generated from contradictions and gaps in the evidence. Answers become confirmed preferences.
+3. **Code review comments and commit messages:** standards and taste.
+4. **Code:** stack, structure, tests, CI. This is the base layer and the proof for everything else.
+
+Every rule in a skill and on a profile shows where it came from: “confirmed by @user” or “observed in N repos”. The proof of concept in `poc/vigosan/` showed that code alone gets important things wrong (stack by count, layering, scope of taste) and that four questions fix them.
+
 ## Archetypes
 
 Sixteen archetypes (see spec list). Each one has a name, one-line motto, palette shift, lobe count for the fingerprint core, and **transparent criteria** over evidence (see INTELLIGENCE-ENGINE.md §E). The UI always shows which criteria matched. Archetypes are framed as “how your public work reads”, never as personality or skill rankings. Fallback when evidence is thin: *The Full Stack Explorer* with an explicit note.

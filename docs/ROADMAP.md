@@ -20,7 +20,7 @@ Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled �
 | Result / profile page, skills page, card templates (`next/og`), dashboard shell | Screenshots match mockups 03–06 in both themes |
 
 ## Phase 2: real intelligence engine 📋
-GitHub collection → detectors → LLM interpretation → DNA assembly → archetypes → skill matching/generation, with recorded fixtures, the golden set and the behavioural eval. **Done when** a real username produces a validated DNA and at least one spec-valid skill, with per-analysis cost measured.
+Hand-built proof of concept done for @vigosan (`poc/vigosan/`). GitHub collection → developer-authored instructions → detectors → LLM interpretation → interview → DNA assembly → archetypes → skill matching/generation, with recorded fixtures, the golden set and the behavioural eval. **Done when** a real username produces a validated DNA and at least one spec-valid skill, with per-analysis cost measured.
 
 ## Phase 3: persistence and sharing 📋
 Neon + Drizzle, Auth.js via GitHub App, claim/publish, card + badge endpoints, ZIP downloads, analytics events, privacy controls, data deletion.

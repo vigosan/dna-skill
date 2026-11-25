@@ -42,6 +42,8 @@ All calls go through one `GitHubClient` (Octokit + ETag cache + rate-limit accou
 
 Every fetched text goes through the **secret scanner** before it is stored or sent anywhere (see [SECURITY.md](./SECURITY.md)). Raw file contents are kept only in the job's working cache (TTL 24 h), never in the DNA.
 
+**A3. Developer-authored instructions (highest signal).** Every CLAUDE.md, AGENTS.md and SKILL.md found in A2 in an attributable repo is parsed into candidate rules with `provenance: "confirmed"`, because the developer wrote them. Generated boilerplate is detected (framework-injected blocks such as `nextjs-agent-rules`, Expo templates) and down-weighted. When the developer signs in, they can also paste or upload their global agent instructions.
+
 ## B. Deterministic detection
 
 A rule engine maps raw facts to `Evidence` items. Rules are data (`src/features/analysis/detectors/*.ts`), for example:
@@ -71,6 +73,10 @@ Provider abstraction: Vercel AI SDK with model ids as `provider/model` strings v
 ## D. Assemble DNA
 
 Merge B + C into `DeveloperDNA`, compute `scope.limitations` (e.g. “Only public repositories”, “3 of 12 repos had < 10 own commits”, “No test files found”), validate with Zod, compute `fingerprintSeed`. Failure to validate fails the job loudly. We never silently fill gaps.
+
+## C2. Interview (MVP)
+
+Before skills are generated, `uncertainties` with the highest impact (contradictions between repos, conflicts between written rules and observed code, missing scope) become 4–6 multiple-choice questions. Answers are stored as `confirmedPreferences` and override observed patterns. Anonymous visitors can skip it; the skill then says which rules are unconfirmed.
 
 ## E. Archetype classification (no LLM)
 
