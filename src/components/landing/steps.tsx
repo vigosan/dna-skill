@@ -1,7 +1,7 @@
 const STEPS = [
-  ["01", "Discover", "Reads your public repositories."],
-  ["02", "Generate", "Builds your DNA and Agent Skills."],
-  ["03", "Share", "Install them in any compatible agent."],
+  ["01", "Read", "Your public repos and the rules you already wrote for your agents."],
+  ["02", "Ask", "Five questions about what code can't show."],
+  ["03", "Install", "Skills any agent can use. Share them if you want."],
 ];
 
 export function Steps() {

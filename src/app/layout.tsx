@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://dna.vicent.io"),
   title: "dna — Every developer is a skill",
-  description: "Discover your developer DNA and turn your GitHub into personalized AI Agent Skills.",
+  description: "Turn how you work — and who you are — into a skill any agent can use.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

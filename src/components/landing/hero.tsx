@@ -23,8 +23,8 @@ export function Hero() {
           <br />
           is a skill.
         </h1>
-        <p style={delay(160)} className="enter mt-5 text-lg text-muted">
-          Turn your GitHub into AI agent skills.
+        <p style={delay(160)} className="enter mt-5 max-w-[34ch] text-lg text-muted">
+          Turn how you work — and who you are — into a skill any agent can use.
         </p>
         <div style={delay(240)} className="enter mt-10">
           <AnalyzeForm onValueChange={setSequence} onReveal={() => setPulse((count) => count + 1)} />

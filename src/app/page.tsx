@@ -1,3 +1,4 @@
+import { FeaturedProfile } from "@/components/landing/featured-profile";
 import { Hero } from "@/components/landing/hero";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
@@ -10,6 +11,7 @@ export default function Home() {
       <main className="flex flex-1 flex-col">
         <Hero />
         <Steps />
+        <FeaturedProfile />
       </main>
       <SiteFooter />
     </>
