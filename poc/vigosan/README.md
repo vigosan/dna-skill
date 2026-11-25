@@ -18,6 +18,7 @@ dna-skills/
   vigosan-methodology/      how he works: TDD, layers, surgical changes, honest reporting, commits
   vigosan-frontend/         React/TS/Tailwind, TanStack Query data layer, testing
   vigosan-product-design/   black & white, minimal, motion — own products only
+  vigosan-character/        how he thinks, decides and communicates (character layer)
 ```
 
 ## Try it
