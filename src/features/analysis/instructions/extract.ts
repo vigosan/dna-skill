@@ -83,6 +83,7 @@ export async function extractRules({ sources, model }: { sources: InstructionSou
     rules,
     dropped,
     usage: { inputTokens: result.usage.inputTokens ?? 0, outputTokens: result.usage.outputTokens ?? 0 },
+    generationId: result.providerMetadata?.gateway?.generationId as string | undefined,
   };
 }
 
