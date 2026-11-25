@@ -20,4 +20,9 @@ describe("FeaturedProfile", () => {
     expect(screen.getByTestId("featured-profile")).toHaveTextContent("@vigosan");
     expect(screen.queryByText(/fictional/i)).not.toBeInTheDocument();
   });
+
+  it("links to the full profile so visitors can install it", () => {
+    render(<FeaturedProfile />);
+    expect(screen.getByTestId("featured-profile-link")).toHaveAttribute("href", "/@vigosan");
+  });
 });

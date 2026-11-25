@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FEATURED_PROFILE as profile, type RuleSource } from "@/config/featured-profile";
 
 function sourceLabel(source: RuleSource) {
@@ -18,6 +19,13 @@ export function FeaturedProfile() {
             {profile.skills.length} skills from his public repos, the rules he already wrote for his agents, and eight
             questions.
           </p>
+          <Link
+            href={`/@${profile.username}`}
+            data-testid="featured-profile-link"
+            className="mt-6 inline-block text-sm text-text underline-offset-4 hover:underline"
+          >
+            See the profile and install →
+          </Link>
         </div>
         <ul className="divide-y divide-border">
           {profile.rules.map((rule) => (
