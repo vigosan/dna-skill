@@ -13,11 +13,13 @@ export interface Box {
   height: number;
 }
 
-const STRAND_DOTS = 120;
-const RUNGS = 26;
+const STRAND_DOTS = 200;
+const RUNGS = 22;
 const TURNS = 2.2;
 const LENGTH_SHARE = 0.72;
 const RADIUS_SHARE = 0.12;
+const GROOVE = Math.PI * 0.78;
+const END_FADE = 0.12;
 const COMPLEMENT: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
 const BASES = Object.keys(COMPLEMENT);
 
@@ -52,16 +54,24 @@ export function project(particle: Particle, angle: number, { width, height }: Bo
   const length = diagonal * LENGTH_SHARE;
   const radius = Math.min(width, height) * RADIUS_SHARE;
   const theta = Math.PI * 2 * TURNS * particle.s + angle;
-
-  const offset = radius * Math.cos(theta) * (1 - 2 * particle.t);
-  const depth = Math.sin(theta) * (1 - 2 * particle.t);
   const along = particle.s * length;
+
+  const offsetA = radius * Math.cos(theta);
+  const offsetB = radius * Math.cos(theta + GROOVE);
+  const offset = offsetA + (offsetB - offsetA) * particle.t;
+  const depth = Math.sin(theta) + (Math.sin(theta + GROOVE) - Math.sin(theta)) * particle.t;
 
   return {
     x: width / 2 + axis.x * along + normal.x * offset,
     y: height / 2 + axis.y * along + normal.y * offset,
     depth: (depth + 1) / 2,
+    fade: smoothstep(Math.min(1, (0.5 - Math.abs(particle.s)) / END_FADE)),
   };
+}
+
+function smoothstep(value: number) {
+  const x = Math.max(0, value);
+  return x * x * (3 - 2 * x);
 }
 
 function hashSeed(seed: string) {

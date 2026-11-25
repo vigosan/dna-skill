@@ -24,7 +24,7 @@ export function Hero() {
           <AnalyzeForm />
         </div>
       </div>
-      <HelixCanvas seed="dna:hero" label="DNA double helix that scatters under the cursor" className="aspect-[15/16] w-full" />
+      <HelixCanvas seed="dna:hero" label="DNA double helix that scatters under the cursor" className="mx-auto aspect-[15/16] w-full max-w-[380px]" />
     </section>
   );
 }

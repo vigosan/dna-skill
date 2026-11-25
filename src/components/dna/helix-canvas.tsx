@@ -12,9 +12,9 @@ interface HelixCanvasProps {
 }
 
 const ROTATION_SPEED = 0.32;
-const POINTER_RADIUS = 110;
-const SCATTER_MIN = 80;
-const SCATTER_RANGE = 260;
+const POINTER_RADIUS = 80;
+const SCATTER_MIN = 40;
+const SCATTER_RANGE = 160;
 const MAX_STEP = 1 / 30;
 
 export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
@@ -64,13 +64,15 @@ export function HelixCanvas({ seed, label, className }: HelixCanvasProps) {
         const home = project(particle, angle, box);
         const x = home.x + bodies[i].x;
         const y = home.y + bodies[i].y;
-        context.globalAlpha = 0.15 + 0.85 * home.depth;
+        const alpha = (0.12 + 0.78 * home.depth) * home.fade;
         if (particle.kind === "base") {
-          context.font = `${Math.round(9 + 4 * home.depth)}px ${font}`;
+          context.globalAlpha = alpha * 0.75;
+          context.font = `${(7 + 2 * home.depth).toFixed(1)}px ${font}`;
           context.fillText(particle.glyph, x, y);
           return;
         }
-        const size = particle.kind === "strand" ? 0.7 + 1.5 * home.depth : 0.5 + 0.5 * home.depth;
+        context.globalAlpha = particle.kind === "strand" ? alpha : alpha * 0.6;
+        const size = particle.kind === "strand" ? 0.45 + 0.8 * home.depth : 0.35 + 0.35 * home.depth;
         context.beginPath();
         context.arc(x, y, size, 0, Math.PI * 2);
         context.fill();

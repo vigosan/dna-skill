@@ -55,6 +55,23 @@ describe("project", () => {
     expect(end.y).toBeLessThan(BOX.height / 2);
   });
 
+  it("offsets the two strands like real DNA, so the twist shows a major and a minor groove", () => {
+    const pair = particles.filter((p) => p.kind === "strand" && p.s === 0);
+    const [a, b] = pair.map((p) => project(p, 0, BOX));
+    const centre = { x: BOX.width / 2, y: BOX.height / 2 };
+    const separation = Math.hypot(a.x - b.x, a.y - b.y);
+    const diameter = 2 * Math.max(Math.hypot(a.x - centre.x, a.y - centre.y), Math.hypot(b.x - centre.x, b.y - centre.y));
+    expect(separation).toBeLessThan(diameter * 0.98);
+  });
+
+  it("fades the ends so the helix dissolves instead of being cut off", () => {
+    const strand = particles.filter((p) => p.kind === "strand");
+    const end = project(strand.find((p) => p.s === -0.5)!, 0, BOX);
+    const middle = project(strand.find((p) => p.s === 0)!, 0, BOX);
+    expect(end.fade).toBe(0);
+    expect(middle.fade).toBe(1);
+  });
+
   it("moves particles as the helix rotates", () => {
     const particle = particles.find((p) => p.kind === "strand")!;
     expect(project(particle, 0, BOX)).not.toEqual(project(particle, 1, BOX));
