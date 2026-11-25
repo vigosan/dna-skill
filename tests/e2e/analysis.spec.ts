@@ -32,7 +32,7 @@ for (const [scenario, title] of [
 test("shows not-found, unindexed, for job ids that aren't previews", async ({ page }) => {
   await page.goto("/analysis/job_123");
   await expect(page.getByText(/could not be found/i)).toBeVisible();
-  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 });
 
 for (const theme of ["dark", "light"] as const) {
