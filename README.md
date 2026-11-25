@@ -1,6 +1,6 @@
-# DevDNA
+# dna
 
-**Every developer is a skill.** DevDNA analyses a developer's public GitHub work, builds an evidence-backed Developer DNA, and turns it into personalised, portable [Agent Skills](https://agentskills.io) for Claude Code, Codex and compatible agents.
+**Every developer is a skill.** dna analyses a developer's public GitHub work, builds an evidence-backed Developer DNA, and turns it into personalised, portable [Agent Skills](https://agentskills.io) for Claude Code, Codex and compatible agents.
 
 dna.vicent.io · An indie project by vicent.io
 

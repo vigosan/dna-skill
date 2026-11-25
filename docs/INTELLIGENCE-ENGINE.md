@@ -26,7 +26,7 @@ Each stage writes its status to `analysis_jobs.stage`, and the analysis screen s
 
 ## A. Collection (GitHub, read-only)
 
-All calls go through one `GitHubClient` (Octokit + ETag cache + rate-limit accounting). Public analysis uses an installation token of DevDNA's own GitHub App (authenticated GraphQL; 5,000 req/h instead of 60), never a personal token.
+All calls go through one `GitHubClient` (Octokit + ETag cache + rate-limit accounting). Public analysis uses an installation token of dna's own GitHub App (authenticated GraphQL; 5,000 req/h instead of 60), never a personal token.
 
 **A1. Repository selection**, one GraphQL query:
 - Profile metadata, owned repos plus repos contributed to (`contributionsCollection`, `repositoriesContributedTo`).

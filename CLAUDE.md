@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-DevDNA turns a developer's GitHub work into an evidence-backed Developer DNA and personalised Agent Skills. Read `docs/` before changing anything; the docs are the spec.
+dna turns a developer's GitHub work into an evidence-backed Developer DNA and personalised Agent Skills. Read `docs/` before changing anything; the docs are the spec.
 
 ## Current state
 

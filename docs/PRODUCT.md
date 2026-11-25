@@ -5,7 +5,7 @@
 
 ## What it is
 
-GitHub shows what developers built. LinkedIn shows where they worked. **DevDNA shows how they work**, and turns that into portable [Agent Skills](https://agentskills.io) that Claude Code, Codex and compatible agents can use.
+GitHub shows what developers built. LinkedIn shows where they worked. **dna shows how they work**, and turns that into portable [Agent Skills](https://agentskills.io) that Claude Code, Codex and compatible agents can use.
 
 Not a résumé generator, not a stats dashboard. The output is a useful artifact (skills) plus an identity people want to share (archetype + fingerprint).
 
@@ -40,7 +40,7 @@ Sixteen archetypes (see spec list). Each one has a name, one-line motto, palette
 ## Sharing
 
 - Card formats: X 1200×675, OG 1200×630, square 1080×1080; PNG download; dark/light.
-- Share copy (X): “Apparently, I'm The Product Architect. DevDNA analyzed my GitHub and turned my engineering patterns into personalized AI Agent Skills. What's your Developer DNA? dna.vicent.io/@username”
+- Share copy (X): “Apparently, I'm The Product Architect. dna analyzed my GitHub and turned my engineering patterns into personalized AI Agent Skills. What's your Developer DNA? dna.vicent.io/@username”
 - README embed:
   ```html
   <a href="https://dna.vicent.io/@username">

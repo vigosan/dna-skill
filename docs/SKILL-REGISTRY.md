@@ -14,7 +14,7 @@ What we must produce (from agentskills.io/specification):
 - Progressive disclosure: metadata ≈ 100 tokens always loaded; body < 5,000 tokens recommended and **< 500 lines**; reference files one level deep.
 - Reference validator: `skills-ref validate ./skill-dir` (agentskills/agentskills repo). We run an equivalent Zod validator at generation time and `skills-ref` in CI on golden outputs.
 
-DevDNA uses `metadata` for provenance:
+dna uses `metadata` for provenance:
 
 ```yaml
 metadata:
@@ -66,7 +66,7 @@ Initial catalog (MVP ships a subset; the rest is roadmap):
 
 ### Sources and licenses
 
-Base instructions are written by DevDNA (MIT). When an entry adapts content from a public skill (e.g. found via skills.sh), `source.origin = "adapted"`, the upstream URL and license are recorded, and the license is checked for compatibility before inclusion. Popularity is not a quality signal: each base instruction set is reviewed by hand.
+Base instructions are written by dna (MIT). When an entry adapts content from a public skill (e.g. found via skills.sh), `source.origin = "adapted"`, the upstream URL and license are recorded, and the license is checked for compatibility before inclusion. Popularity is not a quality signal: each base instruction set is reviewed by hand.
 
 ## Matching
 
@@ -128,7 +128,7 @@ The failure mode of this product is skills that *describe* a developer instead o
 ## Package and installation
 
 ```
-devdna-skills/
+dna-skills/
   developer-methodology/SKILL.md
   developer-methodology/references/engineering-principles.md
   frontend-react/SKILL.md
