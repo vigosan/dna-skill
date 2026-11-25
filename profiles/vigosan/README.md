@@ -24,7 +24,7 @@ dna-skills/
 ## Try it
 
 ```bash
-cp -R poc/vigosan/dna-skills/vigosan-* ~/.claude/skills/
+cp -R profiles/vigosan/dna-skills/vigosan-* ~/.claude/skills/
 ```
 
 Then give Claude Code a small task in a fresh repo and check whether the result follows the rules without being told.

@@ -35,7 +35,7 @@ Code shows what someone does; it doesn't show why. In order of signal:
 3. **Code review comments and commit messages:** standards and taste.
 4. **Code:** stack, structure, tests, CI. This is the base layer and the proof for everything else.
 
-Every rule in a skill and on a profile shows where it came from: “confirmed by @user” or “observed in N repos”. The proof of concept in `poc/vigosan/` showed that code alone gets important things wrong (stack by count, layering, scope of taste) and that four questions fix them.
+Every rule in a skill and on a profile shows where it came from: “confirmed by @user” or “observed in N repos”. The proof of concept in `profiles/vigosan/` showed that code alone gets important things wrong (stack by count, layering, scope of taste) and that four questions fix them.
 
 ## Archetypes
 
