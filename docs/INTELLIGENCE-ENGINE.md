@@ -80,7 +80,7 @@ Only for questions rules can't answer: naming conventions, error-handling strate
 - LLM-only patterns start at `confidence: "low"`, `provenance: "inferred"`; they reach `medium` only if repeated in ≥ 2 attributable repos.
 - **Token budget** per analysis (`ANALYSIS_TOKEN_BUDGET`, default 120k input). Evidence packs are trimmed lowest-priority first when over budget.
 
-Provider abstraction: Vercel AI SDK with model ids as `provider/model` strings via AI Gateway (`ai/providers.ts` maps roles → model ids: `extract`, `synthesize`, `write`). Switching providers is a config change.
+Provider (decided 2026-11-26): the Claude API through the AI SDK's Anthropic provider, `ANTHROPIC_API_KEY`. `lib/ai/models.ts` maps roles to models (`extract` → Claude Haiku 5.5, `synthesize` → Claude Sonnet 5.5) and estimates cost from tokens. For local testing, `DNA_AI=local` (or `dna:read --local`) runs the same calls through Claude Code with the developer's own subscription, with no tools enabled; it is never used in production. Engine code takes a `LanguageModel`, so switching providers stays a config change.
 
 ## D. Assemble DNA
 

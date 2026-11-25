@@ -8,7 +8,7 @@ Phase 0 (docs only). Check `docs/ROADMAP.md` for what is implemented (✅), prot
 
 ## Stack
 
-Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4, Neon + Drizzle, Auth.js + GitHub App, Octokit, Inngest, Vercel AI SDK via AI Gateway, `next/og`, Vitest, Playwright, pnpm. This project intentionally uses the spec's stack instead of the global Vite/Supabase default.
+Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4, Neon + Drizzle, Auth.js + GitHub App, Octokit, Inngest, Vercel AI SDK with the Claude API, `next/og`, Vitest, Playwright, pnpm. This project intentionally uses the spec's stack instead of the global Vite/Supabase default.
 
 Before writing Next.js code, read the matching page in `node_modules/next/dist/docs/`; don't rely on remembered APIs.
 

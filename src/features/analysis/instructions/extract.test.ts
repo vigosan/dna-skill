@@ -11,7 +11,6 @@ function modelReturning(rules: unknown[]) {
   return new MockLanguageModelV4({
     doGenerate: async () => ({
       content: [{ type: "text", text: JSON.stringify({ rules }) }],
-      providerMetadata: { gateway: { generationId: "gen_123" } },
       finishReason: { unified: "stop", raw: undefined },
       usage: {
         inputTokens: { total: 1200, noCache: 1200, cacheRead: undefined, cacheWrite: undefined },
@@ -73,10 +72,5 @@ describe("extractRules", () => {
   it("reports the tokens it used, so every analysis has a measured cost", async () => {
     const { usage } = await extractRules({ sources, model: modelReturning([tdd]) });
     expect(usage).toEqual({ inputTokens: 1200, outputTokens: 300 });
-  });
-
-  it("returns the gateway's generation id, so the exact cost can be looked up afterwards", async () => {
-    const { generationId } = await extractRules({ sources, model: modelReturning([tdd]) });
-    expect(generationId).toBe("gen_123");
   });
 });

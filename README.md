@@ -23,7 +23,7 @@ dna.vicent.io · An indie project by vicent.io
 
 ## Planned stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Neon Postgres + Drizzle · Auth.js + GitHub App · Octokit · Inngest · Vercel AI SDK + AI Gateway · `next/og` · Vitest + Playwright · Vercel.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Neon Postgres + Drizzle · Auth.js + GitHub App · Octokit · Inngest · Vercel AI SDK + Claude API · `next/og` · Vitest + Playwright · Vercel.
 
 ## Development
 

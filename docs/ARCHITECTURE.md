@@ -10,7 +10,7 @@ A **modular monolith**: one Next.js app on Vercel, one Postgres database, one ba
 Browser ──► Next.js (App Router, RSC) ──► features/* (domain, framework-free)
                  │                               │
                  │ route handlers /api/*         ├─► lib/github (Octokit, GitHub App)
-                 │ next/og cards                 ├─► lib/ai (AI SDK → AI Gateway)
+                 │ next/og cards                 ├─► lib/ai (AI SDK → Claude API)
                  ▼                               └─► lib/db (Drizzle → Neon Postgres)
             Inngest functions (analysis pipeline, steps = engine stages)
 ```
@@ -27,7 +27,7 @@ Browser ──► Next.js (App Router, RSC) ──► features/* (domain, framew
 | Auth | Auth.js with the **GitHub App's** OAuth credentials | Sign-in = user-to-server token; repo access = installation tokens |
 | GitHub | Octokit (`@octokit/app`, GraphQL + REST) | |
 | Jobs | Inngest | Each pipeline stage is an Inngest step: retries, concurrency keys, progress |
-| AI | Vercel AI SDK + AI Gateway (`provider/model` strings) | Provider-independent; roles mapped in `lib/ai/models.ts` |
+| AI | Vercel AI SDK + Anthropic provider (Claude API) | Roles mapped in `lib/ai/models.ts`; local runs can use Claude Code with a personal subscription (`DNA_AI=local`) |
 | Cards | `next/og` (Satori) `ImageResponse` | Deterministic, no image generation models |
 | Analytics | Vercel Web Analytics + own `events` table for funnel events | |
 | Tests | Vitest (unit/integration), Playwright (E2E + visual screenshots) | |

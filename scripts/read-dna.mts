@@ -1,13 +1,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { gateway } from "ai";
 import { compareTechnologies, draftDna } from "@/features/analysis/draft";
 import { extractRules } from "@/features/analysis/instructions/extract";
 import type { AccountSnapshot } from "@/features/analysis/snapshot";
 import { parseGithubUsername } from "@/features/github/username";
 import { loadProfile } from "@/features/profiles/load";
-import { MODELS } from "@/lib/ai/models";
+import { estimateCostUsd, modelFor } from "@/lib/ai/models";
 import { collectAccount } from "@/lib/github/collect";
 
 const { values, positionals } = parseArgs({
@@ -17,12 +16,13 @@ const { values, positionals } = parseArgs({
     record: { type: "string" },
     from: { type: "string" },
     rules: { type: "boolean", default: false },
+    local: { type: "boolean", default: false },
   },
 });
 
 const parsed = parseGithubUsername(positionals[0] ?? "");
 if (!parsed.ok) {
-  console.error("Usage: pnpm dna:read <github-username> [--max 12] [--record file.json] [--from file.json] [--rules]");
+  console.error("Usage: pnpm dna:read <github-username> [--max 12] [--record file.json] [--from file.json] [--rules [--local]]");
   process.exit(1);
 }
 const username = parsed.username;
@@ -64,7 +64,8 @@ if (reference) {
 
 if (values.rules) {
   const sources = account.instructions.map((file, i) => ({ id: `s${i + 1}`, ...file }));
-  const { rules, dropped, usage, generationId } = await extractRules({ sources, model: MODELS.synthesize });
+  const local = values.local || process.env.DNA_AI === "local";
+  const { rules, dropped, usage } = await extractRules({ sources, model: await modelFor("synthesize", { local }) });
   for (const scope of ["global", "project"] as const) {
     console.log(`\nconfirmed rules (${scope})`);
     rules
@@ -72,11 +73,8 @@ if (values.rules) {
       .forEach((rule) => console.log(`  [${rule.category}] ${rule.statement}  <- ${rule.sources.map((s) => `${s.repo}/${s.path}`).join(", ")}`));
   }
   console.log(`\ndropped: ${dropped.projectFacts} project facts, ${dropped.unsourced} unsourced`);
-  console.log(`tokens: ${usage.inputTokens} in, ${usage.outputTokens} out (${MODELS.synthesize})`);
-  if (generationId) {
-    const generation = await gateway.getGenerationInfo({ id: generationId }).catch(() => null);
-    console.log(generation ? `cost: $${generation.totalCost.toFixed(4)}` : "cost: not available yet");
-  }
+  console.log(`tokens: ${usage.inputTokens} in, ${usage.outputTokens} out${local ? " via Claude Code with your subscription; counts include Claude Code's own prompt" : ""}`);
+  if (!local) console.log(`estimated cost: $${estimateCostUsd("synthesize", usage).toFixed(4)}`);
   if (reference) {
     console.log("\nconfirmed preferences in the reviewed DNA");
     reference.dna.confirmedPreferences.forEach(({ statement, source }) => console.log(`  ${statement}  (${source})`));
