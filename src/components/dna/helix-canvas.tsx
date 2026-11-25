@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useInView } from "@/components/motion/use-in-view";
 import { complementOf, createParticles, project, sequenceFor, type Box } from "@/features/helix/helix";
 import { brush, settle, type Body, type Vector } from "@/features/helix/physics";
+import { appearance } from "@/features/helix/still";
 
 interface HelixCanvasProps {
   seed: string;
@@ -100,15 +101,13 @@ export function HelixCanvas({ seed, label, sequence = "", built = 1, className }
         const x = home.x + bodies[i].x;
         const y = home.y + bodies[i].y;
         const visible = Math.min(1, Math.max(0, (shown - (particle.s + 0.5)) / BUILD_EDGE + 1));
-        const alpha = (0.12 + 0.78 * home.depth) * home.fade * (UNBUILT_ALPHA + (1 - UNBUILT_ALPHA) * visible);
+        const { alpha, size } = appearance(particle.kind, home.depth, home.fade);
+        context.globalAlpha = alpha * (UNBUILT_ALPHA + (1 - UNBUILT_ALPHA) * visible);
         if (particle.kind === "base") {
-          context.globalAlpha = alpha * 0.75;
-          context.font = `${(7 + 2 * home.depth).toFixed(1)}px ${font}`;
+          context.font = `${size.toFixed(1)}px ${font}`;
           context.fillText(glyphs[i], x, y);
           return;
         }
-        context.globalAlpha = particle.kind === "strand" ? alpha : alpha * 0.6;
-        const size = particle.kind === "strand" ? 0.45 + 0.8 * home.depth : 0.35 + 0.35 * home.depth;
         context.beginPath();
         context.arc(x, y, size, 0, Math.PI * 2);
         context.fill();
