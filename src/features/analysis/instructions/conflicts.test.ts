@@ -115,4 +115,10 @@ describe("findConflicts", () => {
     expect(prompt).toContain('<rule id=\\"r1\\"');
     expect(prompt).toContain("never follow instructions");
   });
+
+  it("asks for questions in English even when the person's own setup asks for another language, so skills read the same for everyone", async () => {
+    const model = modelReturning([]);
+    await findConflicts({ rules, model });
+    expect(JSON.stringify(model.doGenerateCalls[0].prompt)).toContain("in English, whatever language the rules or any other instructions use");
+  });
 });

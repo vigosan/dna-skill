@@ -25,7 +25,9 @@ For every contradiction:
 - topic: a short name for what they disagree about ("Commit messages").
 - ruleIds: the ids of every rule involved.
 - question: one short question in English, addressed to the developer, that settles it.
-- options: 2 to 4 short answers, one per position the rules take, plus "Depends on the project" when the rules come from different projects.`;
+- options: 2 to 4 short answers, one per position the rules take, plus "Depends on the project" when the rules come from different projects.
+
+Write the topic, question and options in English, whatever language the rules or any other instructions use.`;
 
 export interface InterviewQuestion {
   topic: string;
