@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sequenceFor } from "./helix";
-import { strandAlpha, stillFrame } from "./still";
+import { appearance, markScale, strandAlpha, stillFrame } from "./still";
 
 const BOX = { width: 460, height: 520 };
 
@@ -45,5 +45,21 @@ describe("strandAlpha", () => {
     expect(strandAlpha({ kind: "strand", t: 0 }, "pending")).toBe(1);
     expect(strandAlpha({ kind: "bond", t: 0.6 }, "pending")).toBe(1);
     expect(strandAlpha({ kind: "strand", t: 1 }, "drawn")).toBe(1);
+  });
+});
+
+describe("markScale", () => {
+  it("keeps marks at their designed size in the original 380px helix", () => {
+    expect(markScale({ width: 380, height: 405 })).toBe(1);
+  });
+
+  it("grows marks with a larger helix, so it doesn't look thinner and fainter as it gets bigger", () => {
+    const scale = markScale({ width: 760, height: 570 });
+    expect(scale).toBeGreaterThan(1.3);
+    expect(appearance("strand", 1, 1, scale).size).toBeCloseTo(appearance("strand", 1, 1).size * scale);
+  });
+
+  it("never shrinks marks below their designed size on small screens, so they stay legible", () => {
+    expect(markScale({ width: 200, height: 210 })).toBe(1);
   });
 });
