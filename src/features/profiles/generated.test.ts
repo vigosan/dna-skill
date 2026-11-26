@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { readRepoFiles } from "../../../tests/support/repo-files";
+import { GENERATED_PATH, generatedRecord, isEdited } from "./generated";
+
+const sealed = () => {
+  const files = readRepoFiles("profiles/vigosan");
+  return new Map(files).set(GENERATED_PATH, JSON.stringify(generatedRecord(files)));
+};
+
+describe("isEdited", () => {
+  it("a freshly sealed repo is not edited", () => {
+    expect(isEdited(sealed())).toBe(false);
+  });
+
+  it("changing any skill file marks it edited, so the profile can say so", () => {
+    const files = sealed().set("dna-skills/vigosan-methodology/SKILL.md", "---\nname: vigosan-methodology\n---\nchanged");
+    expect(isEdited(files)).toBe(true);
+  });
+
+  it("editing README.md does not mark it edited, because the README is for people", () => {
+    expect(isEdited(sealed().set("README.md", "# hello"))).toBe(false);
+  });
+
+  it("a repo without a record counts as edited", () => {
+    expect(isEdited(readRepoFiles("profiles/vigosan"))).toBe(true);
+  });
+});
