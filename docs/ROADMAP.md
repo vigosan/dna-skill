@@ -34,6 +34,7 @@ See [the design](./superpowers/specs/2026-11-26-dna-terminal-design.md). Each st
 | 3. Local `dna` (Ink): journey, local install, publish via `gh`; `dna install <user>` | 📋 |
 | 4. Web: terminal.shop-style landing, search, recommendations | 🧪 landing done (commands marked “soon”); search and recommendations to do |
 | 5. SSH door: key identity, device flow, cost controls, Fly.io | 📋 |
+| Privacy: open source (MIT, github.com/vigosan/getdna), network allowlist, audit log, preview before sending, `/privacy` page | ✅ |
 
 ## After MVP (designed for, not built)
 Scannable DNA code (parked 2026-11-25): the helix as a code that opens a profile. Requirement: any phone's native camera must read it, so it has to be a standard QR (styled with the helix's dots and letters), not a proprietary code that needs our own scanner.
