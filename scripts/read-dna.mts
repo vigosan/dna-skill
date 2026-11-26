@@ -1,13 +1,17 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { compareTechnologies, draftDna } from "@/features/analysis/draft";
-import { extractRules } from "@/features/analysis/instructions/extract";
+import { extractRules, promptFor } from "@/features/analysis/instructions/extract";
 import type { AccountSnapshot } from "@/features/analysis/snapshot";
 import { parseGithubUsername } from "@/features/github/username";
 import { loadProfile } from "@/lib/profiles/load";
 import { estimateCostUsd, modelFor } from "@/lib/ai/models";
 import { collectAccount } from "@/lib/github/collect";
+import { fileAudit } from "@/lib/net/audit-log";
+import { guardedFetch } from "@/lib/net/guarded-fetch";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -17,19 +21,24 @@ const { values, positionals } = parseArgs({
     from: { type: "string" },
     rules: { type: "boolean", default: false },
     local: { type: "boolean", default: false },
+    "dry-run": { type: "boolean", default: false },
+    yes: { type: "boolean", default: false },
   },
 });
 
+const AUDIT_LOG = path.join(homedir(), ".dna", "audit.log");
+const network = guardedFetch({ audit: fileAudit(AUDIT_LOG) });
+
 const parsed = parseGithubUsername(positionals[0] ?? "");
 if (!parsed.ok) {
-  console.error("Usage: pnpm dna:read <github-username> [--max 12] [--record file.json] [--from file.json] [--rules [--local]]");
+  console.error("Usage: pnpm dna:read <github-username> [--max 12] [--record file.json] [--from file.json] [--rules [--local] [--dry-run] [--yes]]");
   process.exit(1);
 }
 const username = parsed.username;
 
 const account: AccountSnapshot = values.from
   ? JSON.parse(await readFile(values.from, "utf8"))
-  : await collectAccount(username, { now: new Date(), max: Number(values.max) });
+  : await collectAccount(username, { now: new Date(), max: Number(values.max), fetch: network });
 
 if (values.record) {
   await mkdir(path.dirname(values.record), { recursive: true });
@@ -65,7 +74,23 @@ if (reference) {
 if (values.rules) {
   const sources = account.instructions.map((file, i) => ({ id: `s${i + 1}`, ...file }));
   const local = values.local || process.env.DNA_AI === "local";
-  const { rules, dropped, usage } = await extractRules({ sources, model: await modelFor("synthesize", { local }) });
+  const prompt = promptFor(sources);
+  const redactions = sources.reduce((sum, source) => sum + source.redactions, 0);
+  console.log(`\nabout to send to ${local ? "Claude Code (your subscription)" : "the Claude API (your key)"}:`);
+  sources.forEach((source) => console.log(`  ${source.repo}/${source.path}  ${source.text.length} chars`));
+  console.log(`  ${prompt.length} chars in total, ${redactions} secrets redacted, nothing else from your repositories`);
+  if (values["dry-run"]) {
+    console.log(`\n${prompt}\n\ndry run: nothing was sent`);
+    process.exit(0);
+  }
+  if (!values.yes) {
+    const answer = await createInterface({ input: process.stdin, output: process.stdout }).question("send it? [y/N] ");
+    if (answer.trim().toLowerCase() !== "y") {
+      console.log("nothing was sent");
+      process.exit(0);
+    }
+  }
+  const { rules, dropped, usage } = await extractRules({ sources, model: await modelFor("synthesize", { local, fetch: network }) });
   for (const scope of ["global", "project"] as const) {
     console.log(`\nconfirmed rules (${scope})`);
     rules
@@ -80,3 +105,5 @@ if (values.rules) {
     reference.dna.confirmedPreferences.forEach(({ statement, source }) => console.log(`  ${statement}  (${source})`));
   }
 }
+
+console.log(`\nevery request is logged in ${AUDIT_LOG}`);
