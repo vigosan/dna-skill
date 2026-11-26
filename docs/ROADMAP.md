@@ -15,7 +15,7 @@ Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled �
 |---|---|
 | ✅ Scaffold Next.js + Tailwind v4 + Vitest + Playwright, theme tokens, Geist | `pnpm build`, `pnpm test`, `pnpm lint` green; dark/light/system toggle with no flash |
 | ✅ Particle DNA helix with spring physics (`features/helix`) | Unit tests: deterministic per seed, complementary base pairs, stays in bounds, spring settles without overshoot, cursor repulsion |
-| ✅ Landing as a pre-launch teaser: “coming soon”, headline, a “Follow on GitHub” button (no data collected), the `npx dna-skill` command as a plain “arriving in your terminal” line, and a large landscape particle helix: the cursor brushes it, a fast swipe breaks it and it zips back from one end. Steps and the example profile return when `getdna` ships | Playwright: coming-soon label, GitHub link, no copy buttons while nothing works, helix size and aspect, no sideways scroll, screenshots desktop + mobile × dark + light |
+| ✅ Landing as a pre-launch teaser: “coming soon”, headline, a “Follow on GitHub” button (no data collected), the `npx dna-skill` command as a plain “arriving in your terminal” line, and a large landscape particle helix: the cursor brushes it, a fast swipe breaks it and it zips back from one end. Steps and the example profile return when `dna-skill` ships | Playwright: coming-soon label, GitHub link, no copy buttons while nothing works, helix size and aspect, no sideways scroll, screenshots desktop + mobile × dark + light |
 | Removed 2026-11-26: the simulated analysis screen and the username form; analysis now happens in the terminal (see the design) | — |
 | ✅ Profile page at `/@username` (prerendered from `profiles/<username>/`, Zod-validated DNA): archetype with reasons, skills with preview and download (zip or single SKILL.md via `/api/skills/[username]`), confirmed vs observed, limitations. First profile: @vigosan. Unknown usernames show a soft 404 with `noindex` (a real 404 needs a `proxy.ts` check) |
 | ✅ Social cards: `opengraph-image` (1200×630) and `twitter-image` (1200×675) for every published profile, rendered with `next/og` from the same still helix frame, Geist fonts bundled in `src/assets/fonts` (OFL). Square card and README embed (`/api/card`) still to do |
@@ -34,7 +34,7 @@ See [the design](./superpowers/specs/2026-11-26-dna-terminal-design.md). Each st
 | 3. Local `dna` (Ink): journey, local install, publish via `gh`; `dna install <user>` | 📋 |
 | 4. Web: terminal.shop-style landing, search, recommendations | 🧪 pre-launch teaser landing done; search and recommendations to do |
 | 5. ~~SSH door~~ | Dropped 2026-11-26: dna runs only on the user's machine |
-| Privacy: open source (MIT, github.com/vigosan/getdna), network allowlist, audit log, preview before sending, `/privacy` page | ✅ |
+| Privacy: open source (MIT, github.com/vigosan/dna-skill), network allowlist, audit log, preview before sending, `/privacy` page | ✅ |
 
 ## After MVP (designed for, not built)
 Scannable DNA code (parked 2026-11-25): the helix as a code that opens a profile. Requirement: any phone's native camera must read it, so it has to be a standard QR (styled with the helix's dots and letters), not a proprietary code that needs our own scanner.

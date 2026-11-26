@@ -63,7 +63,7 @@ test("keeps the helix still for visitors who prefer reduced motion", async ({ pa
 test("says dna isn't out yet and offers to follow it on GitHub, without promising anything that doesn't work", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("coming-soon")).toBeVisible();
-  await expect(page.getByTestId("follow-github")).toHaveAttribute("href", "https://github.com/vigosan/getdna");
+  await expect(page.getByTestId("follow-github")).toHaveAttribute("href", "https://github.com/vigosan/dna-skill");
   await expect(page.getByTestId("commands-soon")).toBeVisible();
   await expect(page.getByTestId("command-preview")).toHaveCount(1);
   await expect(page.getByTestId("command")).toHaveText("npx dna-skill");

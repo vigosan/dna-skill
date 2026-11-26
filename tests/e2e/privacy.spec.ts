@@ -12,7 +12,7 @@ test("every privacy guarantee links to the code that enforces it, so nobody has 
   const guarantees = page.getByTestId("guarantee");
   expect(await guarantees.count()).toBeGreaterThanOrEqual(6);
   for (const guarantee of await guarantees.all()) {
-    await expect(guarantee.getByTestId("guarantee-source")).toHaveAttribute("href", /^https:\/\/github\.com\/vigosan\/getdna\/blob\/main\//);
+    await expect(guarantee.getByTestId("guarantee-source")).toHaveAttribute("href", /^https:\/\/github\.com\/vigosan\/dna-skill\/blob\/main\//);
   }
 });
 
