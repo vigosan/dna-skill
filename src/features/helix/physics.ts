@@ -16,12 +16,12 @@ export interface Spring {
 }
 
 export const CALM: Spring = { response: 1.2, damping: 1 };
-export const LOOSE: Spring = { response: 4, damping: 1 };
-export const SNAP: Spring = { response: 0.7, damping: 0.8 };
+export const LOOSE: Spring = { response: 5, damping: 1 };
+export const SNAP: Spring = { response: 1, damping: 0.8 };
 
 export const BREAK_SPEED = 1400;
-const BREAK_HOLD_SECONDS = 0.35;
-const ZIP_SECONDS = 1.1;
+const BREAK_HOLD_SECONDS = 0.6;
+const ZIP_SECONDS = 2.2;
 const BRUSH_GAIN = 14;
 const OUTWARD_SHARE = 0.35;
 
