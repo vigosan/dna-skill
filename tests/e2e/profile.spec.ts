@@ -56,12 +56,6 @@ test("previews a skill's SKILL.md on demand", async ({ page }) => {
   await expect(row.getByTestId("skill-preview")).toContainText("# Acting with @vigosan's principles");
 });
 
-test("the landing links to the profile", async ({ page }) => {
-  await page.goto("/");
-  await page.getByTestId("featured-profile-link").click();
-  await expect(page).toHaveURL(/\/@vigosan$/);
-});
-
 for (const theme of ["dark", "light"] as const) {
   test(`captures the profile in ${theme}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: theme });

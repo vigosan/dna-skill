@@ -60,22 +60,20 @@ test("keeps the helix still for visitors who prefer reduced motion", async ({ pa
   expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).toBe(first);
 });
 
-test("shows how to get dna from the terminal, and says honestly that it isn't live yet", async ({ page }) => {
+test("says dna isn't out yet and offers to follow it on GitHub, without promising anything that doesn't work", async ({ page }) => {
   await page.goto("/");
-  const commands = page.getByTestId("command");
-  await expect(commands).toHaveCount(2);
-  await expect(commands.nth(0)).toContainText("npx getdna");
-  await expect(commands.nth(1)).toContainText("ssh dna.vicent.io");
+  await expect(page.getByTestId("coming-soon")).toBeVisible();
+  await expect(page.getByTestId("follow-github")).toHaveAttribute("href", "https://github.com/vigosan/getdna");
   await expect(page.getByTestId("command-soon")).toHaveCount(2);
-  await expect(page.getByTestId("analyze-input")).toHaveCount(0);
-  await expect(page.getByTestId("today-link")).toHaveAttribute("href", "/@vigosan");
+  await expect(page.getByTestId("copy-command")).toHaveCount(0);
+  await expect(page.getByTestId("featured-profile")).toHaveCount(0);
 });
 
 test("keeps the helix clear of the hero text, so its canvas never sits over a link or a command", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const helix = (await page.getByTestId("helix").boundingBox())!;
-  for (const target of [page.getByTestId("today-link"), page.getByTestId("command").first()]) {
+  for (const target of [page.getByTestId("follow-github"), page.getByTestId("command").first()]) {
     const box = (await target.boundingBox())!;
     expect(helix.x).toBeGreaterThanOrEqual(box.x + box.width);
   }

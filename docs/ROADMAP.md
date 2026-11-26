@@ -15,7 +15,7 @@ Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled �
 |---|---|
 | ✅ Scaffold Next.js + Tailwind v4 + Vitest + Playwright, theme tokens, Geist | `pnpm build`, `pnpm test`, `pnpm lint` green; dark/light/system toggle with no flash |
 | ✅ Particle DNA helix with spring physics (`features/helix`) | Unit tests: deterministic per seed, complementary base pairs, stays in bounds, spring settles without overshoot, cursor repulsion |
-| ✅ Landing: headline, the two terminal commands (`npx getdna`, `ssh dna.vicent.io`) with copy buttons, labelled “soon” until they ship, a link to a real DNA, three steps (run, answer, install & publish), a real consented profile (@vigosan) with each rule labelled confirmed/observed. A large landscape particle helix: the cursor brushes it, a fast swipe breaks it and it zips back from one end | Playwright: commands and “soon” labels, helix size and aspect, no sideways scroll, screenshots desktop + mobile × dark + light |
+| ✅ Landing as a pre-launch teaser: “coming soon”, headline, a “Follow it on GitHub” button (no data collected), the two terminal commands labelled “soon”, and a large landscape particle helix: the cursor brushes it, a fast swipe breaks it and it zips back from one end. Steps and the example profile return when `getdna` ships | Playwright: coming-soon label, GitHub link, no copy buttons while nothing works, helix size and aspect, no sideways scroll, screenshots desktop + mobile × dark + light |
 | Removed 2026-11-26: the simulated analysis screen and the username form; analysis now happens in the terminal (see the design) | — |
 | ✅ Profile page at `/@username` (prerendered from `profiles/<username>/`, Zod-validated DNA): archetype with reasons, skills with preview and download (zip or single SKILL.md via `/api/skills/[username]`), confirmed vs observed, limitations. First profile: @vigosan. Unknown usernames show a soft 404 with `noindex` (a real 404 needs a `proxy.ts` check) |
 | ✅ Social cards: `opengraph-image` (1200×630) and `twitter-image` (1200×675) for every published profile, rendered with `next/og` from the same still helix frame, Geist fonts bundled in `src/assets/fonts` (OFL). Square card and README embed (`/api/card`) still to do |
@@ -32,7 +32,7 @@ See [the design](./superpowers/specs/2026-11-26-dna-terminal-design.md). Each st
 | 1. Profile repo format; web reads profiles from `<user>/dna`; migrate @vigosan | ✅ github.com/vigosan/dna is the first profile repo |
 | 2. Engine: rule dedupe/prioritisation, contradictions → interview, DNA assembly, skill generation | 🧪 first slice: `pnpm dna:read` selects repos, detects technologies (all 10 of @vigosan's reviewed ones) and extracts confirmed rules from agent instructions with source checks (`--rules`, `--local`) |
 | 3. Local `dna` (Ink): journey, local install, publish via `gh`; `dna install <user>` | 📋 |
-| 4. Web: terminal.shop-style landing, search, recommendations | 🧪 landing done (commands marked “soon”); search and recommendations to do |
+| 4. Web: terminal.shop-style landing, search, recommendations | 🧪 pre-launch teaser landing done; search and recommendations to do |
 | 5. SSH door: key identity, device flow, cost controls, Fly.io | 📋 |
 | Privacy: open source (MIT, github.com/vigosan/getdna), network allowlist, audit log, preview before sending, `/privacy` page | ✅ |
 

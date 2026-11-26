@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("the landing says where dna runs and links to the privacy page", async ({ page }) => {
+test("the landing links to the privacy page, so trust is one click away before launch", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("privacy-line")).toContainText("Runs on your machine");
-  await page.getByTestId("privacy-link").click();
+  await page.getByTestId("footer-privacy").click();
   await expect(page).toHaveURL(/\/privacy$/);
 });
 
