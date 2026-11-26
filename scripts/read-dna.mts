@@ -6,6 +6,9 @@ import { parseArgs } from "node:util";
 import { assembleDna } from "@/features/analysis/assemble";
 import { compareTechnologies, draftDna } from "@/features/analysis/draft";
 import { archetypeName } from "@/features/archetypes/catalog";
+import { Manifest } from "@/features/profiles/schema";
+import { writeInstructions } from "@/features/skills/instructions";
+import { methodologySkill } from "@/features/skills/methodology";
 import { findConflicts } from "@/features/analysis/instructions/conflicts";
 import { extractRules, promptFor, type Rule } from "@/features/analysis/instructions/extract";
 import { parseAnswer, resolveInterview, type Answer } from "@/features/analysis/instructions/interview";
@@ -77,6 +80,7 @@ if (reference) {
 
 let rules: Rule[] | undefined;
 let interview: ReturnType<typeof resolveInterview> | undefined;
+let instructions: { text: string; group: string }[] | undefined;
 
 if (values.rules) {
   const sources = account.instructions.map((file, i) => ({ id: `s${i + 1}`, ...file }));
@@ -86,7 +90,8 @@ if (values.rules) {
   console.log(`\nabout to send to ${local ? "Claude Code (your subscription)" : "the Claude API (your key)"}:`);
   sources.forEach((source) => console.log(`  ${source.repo}/${source.path}  ${source.text.length} chars`));
   console.log(`  ${prompt.length} chars in total, ${redactions} secrets redacted, nothing else from your repositories`);
-  console.log("  then the rules it extracts, in a second call, to find the ones that contradict each other");
+  console.log("  then the rules it extracts, in a second call, to find the ones that contradict each other,");
+  console.log("  and the rules plus your answers, in a third call, to write them as instructions for your skill");
   if (values["dry-run"]) {
     console.log(`\n${prompt}\n\ndry run: nothing was sent`);
     process.exit(0);
@@ -128,7 +133,18 @@ if (values.rules) {
   console.log("\nconfirmed preferences (your answers)");
   interview.confirmedPreferences.forEach(({ statement }) => console.log(`  ${statement}`));
   console.log(`still open: ${interview.uncertainties.length}`);
-  const usage = { inputTokens: extraction.usage.inputTokens + comparison.inputTokens, outputTokens: extraction.usage.outputTokens + comparison.outputTokens };
+  const settled = new Set(interview.settledRules);
+  const guidance = [
+    ...interview.confirmedPreferences.map(({ statement }) => ({ statement, group: "interview" })),
+    ...rules.filter((rule) => !settled.has(rule)).map(({ statement, category }) => ({ statement, group: category })),
+  ];
+  const writing = await writeInstructions({ guidance, model: await modelFor("synthesize", { local, fetch: network }) });
+  instructions = writing.instructions;
+  console.log(`\nskill instructions: ${instructions.length} written${writing.dropped ? `, ${writing.dropped} dropped (not imperative or ungrounded)` : ""}`);
+  const usage = {
+    inputTokens: extraction.usage.inputTokens + comparison.inputTokens + writing.usage.inputTokens,
+    outputTokens: extraction.usage.outputTokens + comparison.outputTokens + writing.usage.outputTokens,
+  };
   console.log(`tokens: ${usage.inputTokens} in, ${usage.outputTokens} out${local ? " via Claude Code with your subscription; counts include Claude Code's own prompt" : ""}`);
   if (!local) console.log(`estimated cost: $${estimateCostUsd("synthesize", usage).toFixed(4)}`);
   if (reference) {
@@ -144,4 +160,18 @@ const dnaFile = path.join(homedir(), ".dna", username, "developer-dna.json");
 await mkdir(path.dirname(dnaFile), { recursive: true });
 await writeFile(dnaFile, `${JSON.stringify(dna, null, 2)}\n`);
 console.log(`\nyour DNA, saved on this machine only: ${dnaFile}`);
+if (instructions?.length) {
+  const skill = methodologySkill({ username, dnaVersion: dna.dnaVersion, instructions, uncertainties: dna.uncertainties });
+  const skillsDir = path.join(homedir(), ".dna", username, "dna-skills");
+  await mkdir(path.join(skillsDir, skill.dir), { recursive: true });
+  await writeFile(path.join(skillsDir, skill.dir, "SKILL.md"), skill.content);
+  const manifest = Manifest.parse({
+    profile: `https://dna.vicent.io/@${username}`,
+    dnaVersion: dna.dnaVersion,
+    generatedAt: dna.createdAt,
+    skills: [{ name: skill.dir, confidence: "high", sources: ["agent instructions", ...(interview?.confirmedPreferences.length ? ["interview"] : [])] }],
+  });
+  await writeFile(path.join(skillsDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`your skill: ${path.join(skillsDir, skill.dir, "SKILL.md")}`);
+}
 console.log(`every request is logged in ${AUDIT_LOG}`);
