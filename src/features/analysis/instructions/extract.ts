@@ -94,3 +94,5 @@ function fence(source: InstructionSource) {
   const text = source.text.replaceAll(/<\/?source\b[^>]*>/gi, (tag) => tag.replace("<", "&lt;").replace(">", "&gt;"));
   return `<source id="${source.id}" repo="${source.repo}" path="${source.path}" scope="${source.scope}">\n${text}\n</source>`;
 }
+
+export type Rule = Awaited<ReturnType<typeof extractRules>>["rules"][number];
