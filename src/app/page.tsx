@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="flex flex-1 flex-col">
+      <main className="flex flex-1 flex-col overflow-x-clip">
         <Hero />
         <Steps />
         <FeaturedProfile />

@@ -60,14 +60,21 @@ test("keeps the helix still for visitors who prefer reduced motion", async ({ pa
   expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).toBe(first);
 });
 
-test("re-spells the helix as the visitor types a username", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("shows how to get dna from the terminal, and says honestly that it isn't live yet", async ({ page }) => {
   await page.goto("/");
-  const canvas = page.getByTestId("helix").locator("canvas");
-  await expect(page.getByTestId("helix")).toHaveAttribute("data-ready", "");
-  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
-  await page.getByTestId("analyze-input").fill("octocat");
-  await expect
-    .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL()))
-    .not.toBe(before);
+  const commands = page.getByTestId("command");
+  await expect(commands).toHaveCount(2);
+  await expect(commands.nth(0)).toContainText("npx getdna");
+  await expect(commands.nth(1)).toContainText("ssh dna.vicent.io");
+  await expect(page.getByTestId("command-soon")).toHaveCount(2);
+  await expect(page.getByTestId("analyze-input")).toHaveCount(0);
+  await expect(page.getByTestId("today-link")).toHaveAttribute("href", "/@vigosan");
+});
+
+test("gives the helix more room than the headline column", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const helix = (await page.getByTestId("helix").boundingBox())!;
+  expect(helix.width).toBeGreaterThan(560);
+  expect(helix.width / helix.height).toBeGreaterThan(1.2);
 });

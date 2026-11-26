@@ -1,7 +1,7 @@
 const STEPS = [
-  ["01", "Read", "Your public repos and the rules you already wrote for your agents."],
-  ["02", "Ask", "Five questions about what code can't show."],
-  ["03", "Install", "Skills any agent can use. Share them if you want."],
+  ["01", "Run", "dna reads your repos and the rules you already wrote for your agents."],
+  ["02", "Answer", "A few questions in your terminal about what code can't show."],
+  ["03", "Install & publish", "Your skills go into your agent. Your profile lives in your own github.com/you/dna."],
 ];
 
 export function Steps() {
