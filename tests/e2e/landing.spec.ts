@@ -89,3 +89,26 @@ test("gives the helix more room than the headline column", async ({ page }) => {
   expect(helix.width).toBeGreaterThan(560);
   expect(helix.width / helix.height).toBeGreaterThan(1.2);
 });
+
+test("rains DNA bases across the whole page without getting in the way of anything you can click", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const rain = page.getByTestId("dna-rain");
+  await expect(rain).toHaveAttribute("data-ready", "");
+  const box = (await rain.boundingBox())!;
+  expect(box.width).toBe(1440);
+  expect(box.height).toBe(900);
+  const button = (await page.getByTestId("follow-github").boundingBox())!;
+  const hit = await page.evaluate(
+    ({ x, y }) => document.elementFromPoint(x, y)?.closest("[data-testid]")?.getAttribute("data-testid"),
+    { x: button.x + button.width / 2, y: button.y + button.height / 2 },
+  );
+  expect(hit).toBe("follow-github");
+});
+
+test("doesn't rain for visitors who prefer reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByTestId("helix")).toHaveAttribute("data-ready", "");
+  await expect(page.getByTestId("dna-rain")).toHaveCount(0);
+});
