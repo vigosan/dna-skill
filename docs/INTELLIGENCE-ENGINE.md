@@ -7,7 +7,7 @@
 | Piece | Where | Simplification, to revisit |
 |---|---|---|
 | A1 selection | `features/analysis/select.ts` | Owned public repos only; ranked by `pushedAt` as a stand-in for own-commit recency until attribution (A2 commit stats) exists. Window 24 months, default 12 repos (`--max`) |
-| A2 snapshot | `lib/github/collect.ts` | Plain `fetch` to the REST API and raw.githubusercontent.com, not Octokit or a GitHub App yet. Reads the file tree and up to 10 `package.json` files per repo; stores dependency names only, never file contents |
+| A2 snapshot | `lib/github/collect.ts` | Plain `fetch` to the REST API and raw.githubusercontent.com, by design (no Octokit, no GitHub App). Reads the file tree and up to 10 `package.json` files per repo; stores dependency names only, never file contents |
 | A3 agent instructions | `features/analysis/detectors/agent-instructions.ts`, `instructions/clean.ts`, `instructions/extract.ts` | Finds CLAUDE.md, AGENTS.md, SKILL.md, `.cursor/rules` and `dot_claude/` (chezmoi, scope global). Cleans generated blocks, import lines and secrets, caps at 16 KB, then one Claude call extracts rules; rules citing unknown sources and one-project facts are dropped. No deduplication or contradiction detection yet |
 | B technologies | `features/analysis/detectors/technologies.ts` | Rules as data over dependencies and paths. Confidence from repo counts only (1 low, 2 medium, 3+ high); the 6-month spread rule is not applied |
 | Draft + comparison | `features/analysis/draft.ts`, `scripts/read-dna.mts` | Prints the draft and compares it with `profiles/<username>` when one exists |
@@ -25,7 +25,7 @@ A. Collect ─► B. Detect (deterministic) ─► C. Interpret (LLM, bounded) �
    GitHub         signals + evidence          patterns + uncertainties       Zod-validated       rules, no LLM            registry templates + LLM
 ```
 
-Each stage writes its status to `analysis_jobs.stage`, and the analysis screen shows that real status. Partial results (repos found, technologies) are shown as soon as their stage completes.
+Each stage reports its status to the terminal app, which shows that real status. Partial results (repos found, technologies) are shown as soon as their stage completes.
 
 | UI stage | Engine stage |
 |---|---|
@@ -38,7 +38,7 @@ Each stage writes its status to `analysis_jobs.stage`, and the analysis screen s
 
 ## A. Collection (GitHub, read-only)
 
-All calls go through one `GitHubClient` (Octokit + ETag cache + rate-limit accounting). Public analysis uses an installation token of dna's own GitHub App (authenticated GraphQL; 5,000 req/h instead of 60), never a personal token.
+All calls go through `lib/github` with plain `fetch`. The local door uses the user's `gh` token (which also unlocks their private repos); the SSH door reads public data with our read-only token.
 
 **A1. Repository selection**, one GraphQL query:
 - Profile metadata, owned repos plus repos contributed to (`contributionsCollection`, `repositoriesContributedTo`).
@@ -131,7 +131,7 @@ Re-analysing an unchanged account costs zero LLM tokens. Concurrent requests for
 - Stages A, B, D, E: GitHub API calls only (~40–80 requests for 12 repos, cached).
 - Stage C: ≤ 12 small-model calls + 1 synthesis call, bounded by the token budget.
 - Stage F: one write call per generated skill (typically 2–5).
-- Every LLM call records tokens and cost on `analysis_jobs`; a global daily cap (`AI_DAILY_SPEND_LIMIT_USD`) makes new jobs fail fast with a clear “we're over capacity today” message instead of overspending.
+- Every LLM call records tokens and an estimated cost; a global daily cap (`AI_DAILY_SPEND_LIMIT_USD`) makes new jobs fail fast with a clear “we're over capacity today” message instead of overspending.
 
 The target is **≤ $0.10 per fresh analysis**. It gets validated in Phase 2 with real runs before launch.
 

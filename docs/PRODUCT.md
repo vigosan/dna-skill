@@ -17,14 +17,16 @@ Not a résumé generator, not a stats dashboard. The output is a useful artifact
 | Utility | Personalised, spec-compliant SKILL.md package |
 | Virality | Deterministic fingerprint, social cards, README embed, profile links |
 
-## Core journey (MVP)
+## Core journey (MVP, terminal-first)
 
-1. Enter a GitHub username or profile URL on the landing page. No signup.
-2. Watch real analysis progress (actual job stages, partial results as they arrive).
-3. See the result: fingerprint, archetype + why, stack, observed patterns, limitations.
-4. Preview and download skills (single SKILL.md or ZIP).
-5. To share or publish: sign in with GitHub as that user → profile becomes `/@username` with card, badge and share links.
-6. Owner dashboard: visibility, repositories, skills approval, archetype correction, delete data.
+1. Run `npx <package>` locally, or `ssh dna.vicent.io` with nothing to install.
+2. dna reads your GitHub (and, locally, your private repos and agent files), showing real progress.
+3. A short interview (4–6 questions) settles what the evidence can't.
+4. See the result in the terminal: archetype + why, rules with their sources, the helix.
+5. Install your skills (locally) or copy the install command (SSH).
+6. Publish to your own `<user>/dna` repo; the web shows it at `/@username` with cards. On SSH, publishing is required to keep anything.
+
+The web explains dna, shows how to install it and create a profile, and is where people search for each other and get recommendations. See the [design](./superpowers/specs/2026-11-26-dna-terminal-design.md).
 
 ## Sources of a Developer DNA
 

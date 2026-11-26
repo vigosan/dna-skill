@@ -4,11 +4,11 @@ dna turns a developer's GitHub work into an evidence-backed Developer DNA and pe
 
 ## Current state
 
-Phase 0 (docs only). Check `docs/ROADMAP.md` for what is implemented (✅), prototyped with mock data (🧪), or planned (📋). Keep that file accurate whenever a feature changes status.
+Web prototype done (landing, profiles, cards); engine in progress; terminal-first design approved in `docs/superpowers/specs/2026-11-26-dna-terminal-design.md`. Check `docs/ROADMAP.md` for what is implemented (✅), prototyped with mock data (🧪), or planned (📋). Keep that file accurate whenever a feature changes status.
 
 ## Stack
 
-Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4, Neon + Drizzle, Auth.js + GitHub App, Octokit, Inngest, Vercel AI SDK with the Claude API, `next/og`, Vitest, Playwright, pnpm. This project intentionally uses the spec's stack instead of the global Vite/Supabase default.
+Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4, Ink (terminal app), Vercel AI SDK with the Claude API, `next/og`, Vitest, Playwright, pnpm. No database and no web sign-in: profiles live in each user's public `<user>/dna` GitHub repo. This project intentionally uses the spec's stack instead of the global Vite/Supabase default.
 
 Before writing Next.js code, read the matching page in `node_modules/next/dist/docs/`; don't rely on remembered APIs.
 
@@ -19,7 +19,7 @@ Before writing Next.js code, read the matching page in `node_modules/next/dist/d
 - The Developer DNA (Zod schema in `src/features/developer-dna/schema.ts`) is the source of truth. Skills, cards, profiles and the fingerprint are projections of it.
 - Public surfaces only ever read `toPublicDNA(dna)`.
 - Deterministic detection before LLM. LLM output is always Zod-validated and must cite evidence ids.
-- `/@username` is a rewrite to `/u/[username]` (`@` folders are parallel routes in Next.js).
+- `/@username` is a rewrite to `/u/[username]` (`@` folders are parallel routes in Next.js). Profiles are read from `<user>/dna` through `src/lib/profiles`.
 
 ## Design
 

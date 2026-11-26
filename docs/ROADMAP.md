@@ -22,16 +22,20 @@ Visual source of truth: `docs/design/mockups/*`. All data mocked and labelled �
 | ✅ Helix drawn from the DNA's content instead of the username (technical strand), human strand faint until a human DNA exists | Unit tests: same content → same helix, different content → different helix, shared archetype/technologies → shared genes, `createdAt` ignored; profile and cards show it with a “technical strand · human strand pending” legend |
 | Dashboard shell | Screenshots match mockups 03–06 in both themes |
 
-## Phase 2: real intelligence engine 📋
-Hand-built proof of concept done for @vigosan (`profiles/vigosan/`). ✅ First slice: `pnpm dna:read <username>` selects public repos, detects technologies and finds agent instructions without an LLM; for @vigosan it recovers all 10 reviewed technologies (see INTELLIGENCE-ENGINE.md). ✅ A3: agent instructions (including chezmoi-managed global rules) are fetched, cleaned of generated blocks and secrets, and turned into confirmed rules by Claude with every rule checked against its source files (`dna:read --rules`, `--local` to use a Claude Code subscription). Next: deduplicate and prioritise rules, detect contradictions as interview questions, attribution, patterns (C), assembly. GitHub collection → developer-authored instructions → detectors → LLM interpretation → interview (4–6 questions, part of the MVP: the proof of concept showed code alone gets the DNA wrong) → DNA assembly → archetypes → skill matching/generation, with recorded fixtures, the golden set and the behavioural eval. **Done when** a real username produces a validated DNA and at least one spec-valid skill, with per-analysis cost measured.
+## Terminal-first build (design approved 2026-11-26)
 
-## Phase 3: persistence and sharing 📋
-Neon + Drizzle, Auth.js via GitHub App, claim/publish, card + badge endpoints, ZIP downloads, analytics events, privacy controls, data deletion.
+See [the design](./superpowers/specs/2026-11-26-dna-terminal-design.md). Each step gets its own plan in `docs/superpowers/plans/`.
 
-## Phase 4: production readiness 📋
-Security checklist (SECURITY.md), accessibility audit, performance, spend caps, error handling, deployment docs, Show HN.
+| Step | Status |
+|---|---|
+| 0. Docs match the design | ✅ |
+| 1. Profile repo format; web reads profiles from `<user>/dna`; migrate @vigosan | 📋 |
+| 2. Engine: rule dedupe/prioritisation, contradictions → interview, DNA assembly, skill generation | 🧪 first slice: `pnpm dna:read` selects repos, detects technologies (all 10 of @vigosan's reviewed ones) and extracts confirmed rules from agent instructions with source checks (`--rules`, `--local`) |
+| 3. Local `dna` (Ink): journey, local install, publish via `gh`; `dna install <user>` | 📋 |
+| 4. Web: terminal.shop-style landing, search, recommendations | 📋 |
+| 5. SSH door: key identity, device flow, cost controls, Fly.io | 📋 |
 
 ## After MVP (designed for, not built)
 Scannable DNA code (parked 2026-11-25): the helix as a code that opens a profile. Requirement: any phone's native camera must read it, so it has to be a standard QR (styled with the helix's dots and letters), not a proprietary code that needs our own scanner.
 
-Living Skills (webhooks, incremental analysis, proposed updates) · explore + comparisons · private repo analysis (Pro) · Teams · Marketplace · CLI (`npx devdna …`, name availability to check) · GitLab.
+Living Skills (incremental re-analysis, proposed updates) · comparisons · Claude Code plugin (`/dna`) for subscribers · Teams · GitLab.
