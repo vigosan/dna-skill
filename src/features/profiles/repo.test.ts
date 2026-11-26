@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readRepoFiles } from "../../../tests/support/repo-files";
 import { parseProfileRepo, skillPackage } from "./repo";
 
-const vigosan = () => readRepoFiles("profiles/vigosan");
+const vigosan = () => readRepoFiles("tests/fixtures/profiles/vigosan");
 
 const withFile = (path: string, content: string) => new Map(vigosan()).set(path, content);
 

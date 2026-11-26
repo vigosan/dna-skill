@@ -6,7 +6,7 @@ import { helixFromDna } from "./from-dna";
 import { createParticles } from "./helix";
 
 const vigosan = PublishedDna.parse(
-  JSON.parse(readFileSync(path.join(process.cwd(), "profiles/vigosan/developer-dna.json"), "utf8")),
+  JSON.parse(readFileSync(path.join(process.cwd(), "tests/fixtures/profiles/vigosan/developer-dna.json"), "utf8")),
 );
 const RUNGS = createParticles("x").filter((p) => p.kind === "base").length / 2;
 

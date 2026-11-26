@@ -5,7 +5,7 @@ import { Manifest, PublishedDna, type Profile } from "./schema";
 
 export { Manifest, PublishedDna, type Profile, type Skill } from "./schema";
 
-const PROFILES_ROOT = path.join(process.cwd(), "profiles");
+const PROFILES_ROOT = path.join(process.cwd(), "tests/fixtures/profiles");
 const PACKAGE_DIR = "dna-skills";
 
 export async function loadProfile(username: string): Promise<Profile | null> {

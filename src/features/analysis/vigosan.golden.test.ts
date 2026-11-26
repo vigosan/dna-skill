@@ -7,7 +7,7 @@ import type { AccountSnapshot } from "./snapshot";
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(process.cwd(), file), "utf8"));
 const account: AccountSnapshot = read("tests/fixtures/github/vigosan.json");
-const reviewed = PublishedDna.parse(read("profiles/vigosan/developer-dna.json"));
+const reviewed = PublishedDna.parse(read("tests/fixtures/profiles/vigosan/developer-dna.json"));
 
 describe("draft DNA for @vigosan, from his recorded public GitHub", () => {
   const draft = draftDna(account);

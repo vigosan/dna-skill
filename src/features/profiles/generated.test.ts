@@ -3,7 +3,7 @@ import { readRepoFiles } from "../../../tests/support/repo-files";
 import { GENERATED_PATH, generatedRecord, isEdited } from "./generated";
 
 const sealed = () => {
-  const files = readRepoFiles("profiles/vigosan");
+  const files = readRepoFiles("tests/fixtures/profiles/vigosan");
   return new Map(files).set(GENERATED_PATH, JSON.stringify(generatedRecord(files)));
 };
 
@@ -22,6 +22,8 @@ describe("isEdited", () => {
   });
 
   it("a repo without a record counts as edited", () => {
-    expect(isEdited(readRepoFiles("profiles/vigosan"))).toBe(true);
+    const files = readRepoFiles("tests/fixtures/profiles/vigosan");
+    files.delete(GENERATED_PATH);
+    expect(isEdited(files)).toBe(true);
   });
 });
