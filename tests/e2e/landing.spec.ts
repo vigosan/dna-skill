@@ -71,6 +71,16 @@ test("shows how to get dna from the terminal, and says honestly that it isn't li
   await expect(page.getByTestId("today-link")).toHaveAttribute("href", "/@vigosan");
 });
 
+test("keeps the helix clear of the hero text, so its canvas never sits over a link or a command", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const helix = (await page.getByTestId("helix").boundingBox())!;
+  for (const target of [page.getByTestId("today-link"), page.getByTestId("command").first()]) {
+    const box = (await target.boundingBox())!;
+    expect(helix.x).toBeGreaterThanOrEqual(box.x + box.width);
+  }
+});
+
 test("gives the helix more room than the headline column", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");

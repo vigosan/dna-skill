@@ -23,20 +23,21 @@ export function CommandLine({ comment, command, soon = false }: { comment: strin
         <code data-testid="command" className="flex-1 truncate text-text">
           {command}
         </code>
-        {soon && (
-          <span data-testid="command-soon" className="rounded-[3px] border border-border px-1.5 py-0.5 text-[11px] text-muted">
+        {soon ? (
+          <span data-testid="command-soon" className="mr-1 rounded-[3px] border border-border px-1.5 py-0.5 text-[11px] text-muted">
             soon
           </span>
+        ) : (
+          <button
+            type="button"
+            data-testid="copy-command"
+            onClick={copy}
+            aria-label={`Copy ${command}`}
+            className="h-8 rounded-[4px] px-3 text-xs text-muted transition-[color,scale] duration-150 ease-(--ease-out) hover:text-text active:scale-[0.97]"
+          >
+            {copied ? "copied" : "copy"}
+          </button>
         )}
-        <button
-          type="button"
-          data-testid="copy-command"
-          onClick={copy}
-          aria-label={`Copy ${command}`}
-          className="h-8 rounded-[4px] px-3 text-xs text-muted transition-[color,scale] duration-150 ease-(--ease-out) hover:text-text active:scale-[0.97]"
-        >
-          {copied ? "copied" : "copy"}
-        </button>
       </div>
     </div>
   );

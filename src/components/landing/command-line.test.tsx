@@ -13,14 +13,15 @@ describe("CommandLine", () => {
   it("copies the exact command, so it can be pasted into a terminal", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText");
-    render(<CommandLine comment="x" command="ssh dna.vicent.io" soon />);
+    render(<CommandLine comment="x" command="ssh dna.vicent.io" />);
     await user.click(screen.getByTestId("copy-command"));
     expect(writeText).toHaveBeenCalledWith("ssh dna.vicent.io");
     expect(screen.getByTestId("copy-command")).toHaveTextContent("copied");
   });
 
-  it("says when a command isn't live yet, so nobody tries it expecting it to work", () => {
+  it("says when a command isn't live yet and doesn't offer to copy it, so nobody runs it expecting it to work", () => {
     render(<CommandLine comment="x" command="npx getdna" soon />);
     expect(screen.getByTestId("command-soon")).toHaveTextContent("soon");
+    expect(screen.queryByTestId("copy-command")).not.toBeInTheDocument();
   });
 });

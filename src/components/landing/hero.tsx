@@ -30,7 +30,7 @@ export function Hero() {
       <HelixCanvas
         seed="dna:hero"
         label="DNA double helix that scatters under your cursor and zips itself back together"
-        className="mx-auto aspect-[4/3] w-full lg:w-[128%] lg:max-w-none"
+        className="mx-auto aspect-[4/3] w-full lg:-ml-[12%] lg:w-[136%] lg:max-w-none"
       />
     </section>
   );
