@@ -7,7 +7,7 @@
 Three parts, no database and no web accounts:
 
 ```
-npx getdna  (dna, on the user's machine)
+npx dna-skill  (dna, on the user's machine)
   user's ANTHROPIC_API_KEY, gh session
   public + private repos, local agent files
   installs skills locally
@@ -19,7 +19,7 @@ npx getdna  (dna, on the user's machine)
                     web (Next.js on Vercel, dna.vicent.io) reads it: explain, search, recommend, profiles, cards
 ```
 
-- **Terminal app:** one Ink (React for the terminal) app that `npx getdna` runs on the user's machine, with their key, their private repos and a local install. There is no server-side door: we never run analyses or pay for AI calls.
+- **Terminal app:** one Ink (React for the terminal) app that `npx dna-skill` runs on the user's machine, with their key, their private repos and a local install. There is no server-side door: we never run analyses or pay for AI calls.
 - **Profiles live in each user's `<user>/dna` repo.** The user owns it, edits it and versions it with commits. The web only reads it and caches it.
 - **The web** explains dna, shows how to install and create a profile, and lets people search, get recommendations and view profiles with the animated helix and share cards.
 
@@ -28,7 +28,7 @@ npx getdna  (dna, on the user's machine)
 | Concern | Choice | Notes |
 |---|---|---|
 | Web | Next.js 16 (App Router, cacheComponents), React 19, TypeScript strict, Tailwind v4 | Follow bundled docs in `node_modules/next/dist/docs/` |
-| Terminal app | Ink + `@inkjs/ui`, bundled with `tsup`; binary `dna`, npm package name to be chosen | Node.js ≥ 22 |
+| Terminal app | Ink + `@inkjs/ui`, bundled with `tsup`; npm package `dna-skill`, binary `dna` | Node.js ≥ 22 |
 | Validation | Zod | |
 | GitHub | `fetch` to api.github.com / raw.githubusercontent.com; the terminal app uses the user's `gh` token; web uses an optional read-only `GITHUB_TOKEN` | No Octokit, no GitHub App |
 | AI | Vercel AI SDK + Anthropic provider (Claude API) | Roles in `lib/ai/models.ts`; `DNA_AI=local` runs through Claude Code with a personal subscription for our own testing only |
@@ -57,7 +57,7 @@ tests/                 e2e (Playwright), fixtures (recorded GitHub data, profile
 
 | Route | Purpose |
 |---|---|
-| `/` | What dna is and the `npx getdna` command; a pre-launch teaser until the command ships |
+| `/` | What dna is and the `npx dna-skill` command; a pre-launch teaser until the command ships |
 | `/@username` (`/u/[username]`) | Profile read from `<username>/dna`: “published by @username”, helix, archetype, skills, cards |
 | `/api/skills/[username]` | ZIP of the profile's `dna-skills/`, or `?skill=name` for one SKILL.md |
 | `/explore` | Search and recommendations (planned) |

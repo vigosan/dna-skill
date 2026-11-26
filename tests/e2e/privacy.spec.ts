@@ -28,6 +28,6 @@ test("the footer links to the privacy page from everywhere", async ({ page }) =>
 
 test("only describes the local command, since dna has no server-side door", async ({ page }) => {
   await page.goto("/privacy");
-  await expect(page.getByTestId("privacy-status")).toContainText("npx getdna");
+  await expect(page.getByTestId("privacy-status")).toContainText("npx dna-skill");
   await expect(page.locator("main")).not.toContainText(/ssh/i);
 });

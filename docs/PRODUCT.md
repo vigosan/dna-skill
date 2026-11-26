@@ -19,7 +19,7 @@ Not a résumé generator, not a stats dashboard. The output is a useful artifact
 
 ## Core journey (MVP, terminal-first)
 
-1. Run `npx getdna` on your machine.
+1. Run `npx dna-skill` on your machine.
 2. dna reads your GitHub (including your private repos and local agent files), showing real progress.
 3. A short interview (4–6 questions) settles what the evidence can't.
 4. See the result in the terminal: archetype + why, rules with their sources, the helix.

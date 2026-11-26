@@ -34,7 +34,7 @@ export function Hero() {
             arriving in your terminal
           </p>
           <div className="mt-4">
-            <CommandLine comment="runs on your machine" command="npx getdna" soon />
+            <CommandLine comment="runs on your machine" command="npx dna-skill" soon />
           </div>
         </div>
       </div>

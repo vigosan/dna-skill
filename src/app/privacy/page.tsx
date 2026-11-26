@@ -16,7 +16,7 @@ const GUARANTEES = [
   },
   {
     title: "Runs on your machine",
-    body: "With npx getdna nothing passes through our servers. There is no telemetry.",
+    body: "With npx dna-skill nothing passes through our servers. There is no telemetry.",
     source: "src/lib/net/guarded-fetch.ts",
   },
   {
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
           .
         </p>
         <p data-testid="privacy-status" className="mt-6 max-w-[56ch] font-mono text-xs text-muted">
-          npx getdna is not live yet. This is how they are built: the linked code already enforces it, except publishing and the private-item review, which are designed (docs/SECURITY.md) and arrive with the command.
+          npx dna-skill is not live yet. This is how it is built: the linked code already enforces it, except publishing and the private-item review, which are designed (docs/SECURITY.md) and arrive with the command.
         </p>
 
         <ul className="mt-12 grid gap-x-16 border-t border-border sm:grid-cols-2">
