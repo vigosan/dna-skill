@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { compareTechnologies, draftDna } from "@/features/analysis/draft";
 import { findConflicts } from "@/features/analysis/instructions/conflicts";
 import { extractRules, promptFor } from "@/features/analysis/instructions/extract";
+import { parseAnswer, resolveInterview, type Answer } from "@/features/analysis/instructions/interview";
 import type { AccountSnapshot } from "@/features/analysis/snapshot";
 import { parseGithubUsername } from "@/features/github/username";
 import { loadProfile } from "@/lib/profiles/load";
@@ -86,7 +87,9 @@ if (values.rules) {
     process.exit(0);
   }
   if (!values.yes) {
-    const answer = await createInterface({ input: process.stdin, output: process.stdout }).question("send it? [y/N] ");
+    const confirm = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await confirm.question("send it? [y/N] ");
+    confirm.close();
     if (answer.trim().toLowerCase() !== "y") {
       console.log("nothing was sent");
       process.exit(0);
@@ -102,11 +105,26 @@ if (values.rules) {
   console.log(`\ndropped: ${dropped.projectFacts} project facts, ${dropped.unsourced} unsourced`);
   const { questions, dropped: ungrounded, usage: comparison } = await findConflicts({ rules, model: await modelFor("synthesize", { local, fetch: network }) });
   console.log(`\ninterview: ${questions.length} questions from contradicting rules${ungrounded ? `, ${ungrounded} ungrounded dropped` : ""}`);
-  questions.forEach(({ topic, question, options, rules: involved }) => {
-    console.log(`  ${topic}: ${question}`);
-    involved.forEach((rule) => console.log(`    - ${rule.statement}  <- ${rule.sources.map((s) => `${s.repo}/${s.path}`).join(", ")}`));
-    console.log(`    options: ${options.join(" | ")}`);
-  });
+  const asking = process.stdin.isTTY ? createInterface({ input: process.stdin, output: process.stdout }) : null;
+  if (asking && questions.length) console.log("  type an option number, or press enter to skip");
+  const answers: Answer[] = [];
+  for (const entry of questions) {
+    console.log(`\n  ${entry.topic}: ${entry.question}`);
+    entry.rules.forEach((rule) => console.log(`    - ${rule.statement}  <- ${rule.sources.map((s) => `${s.repo}/${s.path}`).join(", ")}`));
+    entry.options.forEach((option, i) => console.log(`    ${i + 1}. ${option}`));
+    let answer: Answer | undefined = asking ? undefined : null;
+    while (answer === undefined) answer = parseAnswer(await asking!.question("  > ").catch(() => ""), entry);
+    answers.push(answer);
+  }
+  asking?.close();
+  const interview = resolveInterview(questions, answers);
+  console.log("\nconfirmed preferences (your answers)");
+  interview.confirmedPreferences.forEach(({ statement }) => console.log(`  ${statement}`));
+  console.log(`still open: ${interview.uncertainties.length}`);
+  const interviewFile = path.join(homedir(), ".dna", username, "interview.json");
+  await mkdir(path.dirname(interviewFile), { recursive: true });
+  await writeFile(interviewFile, `${JSON.stringify({ confirmedPreferences: interview.confirmedPreferences, uncertainties: interview.uncertainties }, null, 2)}\n`);
+  console.log(`saved on this machine only: ${interviewFile}\n`);
   const usage = { inputTokens: extraction.inputTokens + comparison.inputTokens, outputTokens: extraction.outputTokens + comparison.outputTokens };
   console.log(`tokens: ${usage.inputTokens} in, ${usage.outputTokens} out${local ? " via Claude Code with your subscription; counts include Claude Code's own prompt" : ""}`);
   if (!local) console.log(`estimated cost: $${estimateCostUsd("synthesize", usage).toFixed(4)}`);
