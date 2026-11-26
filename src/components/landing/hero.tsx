@@ -26,6 +26,12 @@ export function Hero() {
           </Link>{" "}
           and install it by hand.
         </p>
+        <p data-testid="privacy-line" style={delay(320)} className="enter mt-3 text-sm text-muted">
+          Runs on your machine. Read-only. You see everything before it leaves.{" "}
+          <Link href="/privacy" data-testid="privacy-link" className="text-text underline-offset-4 hover:underline">
+            Privacy
+          </Link>
+        </p>
       </div>
       <HelixCanvas
         seed="dna:hero"

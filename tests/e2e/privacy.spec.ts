@@ -1,0 +1,28 @@
+import { expect, test } from "@playwright/test";
+
+test("the landing says where dna runs and links to the privacy page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("privacy-line")).toContainText("Runs on your machine");
+  await page.getByTestId("privacy-link").click();
+  await expect(page).toHaveURL(/\/privacy$/);
+});
+
+test("every privacy guarantee links to the code that enforces it, so nobody has to take it on trust", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const guarantees = page.getByTestId("guarantee");
+  expect(await guarantees.count()).toBeGreaterThanOrEqual(6);
+  for (const guarantee of await guarantees.all()) {
+    await expect(guarantee.getByTestId("guarantee-source")).toHaveAttribute("href", /^https:\/\/github\.com\/vigosan\/getdna\/blob\/main\//);
+  }
+});
+
+test("the privacy page is honest about what isn't live yet", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByTestId("privacy-status")).toContainText("not live yet");
+});
+
+test("the footer links to the privacy page from everywhere", async ({ page }) => {
+  await page.goto("/@vigosan");
+  await expect(page.getByTestId("footer-privacy")).toHaveAttribute("href", "/privacy");
+});
