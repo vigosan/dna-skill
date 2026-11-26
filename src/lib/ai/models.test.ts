@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { generateText } from "ai";
+import { describe, expect, it, vi } from "vitest";
 import { estimateCostUsd, modelFor } from "./models";
 
 describe("modelFor", () => {
@@ -11,6 +12,17 @@ describe("modelFor", () => {
   it("uses Claude Code with the developer's own subscription when testing locally", async () => {
     const model = await modelFor("synthesize", { local: true });
     expect(typeof model !== "string" && model.provider).toBe("claude-code");
+  });
+});
+
+describe("Claude API calls", () => {
+  it("go through the fetch they are given, so the network guard and audit log see every call", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    const fetch = vi.fn(async () => new Response("{}", { status: 500 }));
+    const model = await modelFor("extract", { local: false, fetch });
+    await generateText({ model, prompt: "hi", maxRetries: 0 }).catch(() => undefined);
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe("https://api.anthropic.com/v1/messages");
+    vi.unstubAllEnvs();
   });
 });
 

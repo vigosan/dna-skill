@@ -1,5 +1,6 @@
 import { parseGithubUsername } from "@/features/github/username";
 import { isProfilePath, PROFILE_REPO, PROFILE_TOPIC } from "@/features/profiles/repo";
+import { guardedFetch } from "@/lib/net/guarded-fetch";
 import type { ProfileSource } from "./source";
 
 const API = "https://api.github.com";
@@ -13,7 +14,7 @@ interface Options {
   fetch?: typeof fetch;
 }
 
-export function githubSource({ token, fetch: request = fetch }: Options = {}): ProfileSource {
+export function githubSource({ token, fetch: request = guardedFetch() }: Options = {}): ProfileSource {
   const auth: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const get = async (url: string, headers: Record<string, string> = {}) => {

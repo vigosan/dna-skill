@@ -1,5 +1,6 @@
-import { anthropic } from "@ai-sdk/anthropic";
+import { createAnthropic } from "@ai-sdk/anthropic";
 import type { LanguageModel } from "ai";
+import { guardedFetch } from "@/lib/net/guarded-fetch";
 
 export type ModelRole = "extract" | "synthesize";
 
@@ -18,8 +19,11 @@ const USD_PER_MILLION_TOKENS: Record<ModelRole, { input: number; output: number 
   synthesize: { input: 2, output: 10 },
 };
 
-export async function modelFor(role: ModelRole, { local = process.env.DNA_AI === "local" } = {}): Promise<LanguageModel> {
-  if (!local) return anthropic(CLAUDE_API[role]);
+export async function modelFor(
+  role: ModelRole,
+  { local = process.env.DNA_AI === "local", fetch = guardedFetch() }: { local?: boolean; fetch?: typeof globalThis.fetch } = {},
+): Promise<LanguageModel> {
+  if (!local) return createAnthropic({ fetch })(CLAUDE_API[role]);
   const { claudeCode } = await import("ai-sdk-provider-claude-code");
   return claudeCode(CLAUDE_CODE[role], { tools: [], persistSession: false });
 }

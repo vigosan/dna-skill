@@ -3,6 +3,7 @@ import { cleanInstructions } from "@/features/analysis/instructions/clean";
 import { dependencyNames, isReadablePath } from "@/features/analysis/manifest";
 import { selectRepositories } from "@/features/analysis/select";
 import type { AccountSnapshot, RepositorySnapshot, RepositorySummary } from "@/features/analysis/snapshot";
+import { guardedFetch } from "@/lib/net/guarded-fetch";
 
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";
@@ -21,10 +22,15 @@ interface ApiRepository {
 
 type Listed = RepositorySummary & { branch: string };
 
-export async function collectAccount(username: string, { now, max }: { now: Date; max: number }): Promise<AccountSnapshot> {
-  const repositories = await listOwnedRepositories(username);
+export async function collectAccount(
+  username: string,
+  { now, max, fetch: request = guardedFetch() }: { now: Date; max: number; fetch?: typeof fetch },
+): Promise<AccountSnapshot> {
+  const api = apiWith(request);
+  const raw = rawWith(request);
+  const repositories = await listOwnedRepositories(api, username);
   const { selected, excluded } = selectRepositories(repositories, { now, max });
-  const snapshots = await Promise.all(selected.map((repository) => snapshotRepository(username, repository)));
+  const snapshots = await Promise.all(selected.map((repository) => snapshotRepository(api, raw, username, repository)));
   const branches = new Map(selected.map((repository) => [repository.name, repository.branch]));
   const instructionFiles = findAgentInstructions(snapshots)
     .toSorted((a, b) => (a.scope === b.scope ? 0 : a.scope === "global" ? -1 : 1))
@@ -48,7 +54,7 @@ export async function collectAccount(username: string, { now, max }: { now: Date
   };
 }
 
-async function listOwnedRepositories(username: string): Promise<Listed[]> {
+async function listOwnedRepositories(api: Api, username: string): Promise<Listed[]> {
   const repositories: Listed[] = [];
   for (let page = 1; ; page++) {
     const batch = await api<ApiRepository[]>(`/users/${username}/repos?type=owner&per_page=100&page=${page}`);
@@ -68,7 +74,7 @@ async function listOwnedRepositories(username: string): Promise<Listed[]> {
   }
 }
 
-async function snapshotRepository(username: string, { branch, ...summary }: Listed): Promise<RepositorySnapshot> {
+async function snapshotRepository(api: Api, raw: Raw, username: string, { branch, ...summary }: Listed): Promise<RepositorySnapshot> {
   const tree = await api<{ tree: { path: string; type: string }[]; truncated: boolean }>(
     `/repos/${username}/${summary.name}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
   );
@@ -86,17 +92,24 @@ async function snapshotRepository(username: string, { branch, ...summary }: List
   };
 }
 
-async function api<T>(path: string): Promise<T> {
-  const token = process.env.GITHUB_TOKEN;
-  const response = await fetch(`${API}${path}`, {
-    headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-  });
-  if (!response.ok) throw new Error(`GitHub ${response.status} for ${path}`);
-  return response.json();
+type Api = <T>(path: string) => Promise<T>;
+type Raw = (owner: string, repo: string, branch: string, path: string) => Promise<string>;
+
+function apiWith(request: typeof fetch): Api {
+  return async <T>(path: string): Promise<T> => {
+    const token = process.env.GITHUB_TOKEN;
+    const response = await request(`${API}${path}`, {
+      headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+    if (!response.ok) throw new Error(`GitHub ${response.status} for ${path}`);
+    return response.json();
+  };
 }
 
-async function raw(owner: string, repo: string, branch: string, path: string) {
-  const response = await fetch(`${RAW}/${owner}/${repo}/${encodeURIComponent(branch)}/${path}`);
-  if (!response.ok) throw new Error(`GitHub raw ${response.status} for ${owner}/${repo}/${path}`);
-  return response.text();
+function rawWith(request: typeof fetch): Raw {
+  return async (owner, repo, branch, path) => {
+    const response = await request(`${RAW}/${owner}/${repo}/${encodeURIComponent(branch)}/${path.split("/").map(encodeURIComponent).join("/")}`);
+    if (!response.ok) throw new Error(`GitHub raw ${response.status} for ${owner}/${repo}/${path}`);
+    return response.text();
+  };
 }
