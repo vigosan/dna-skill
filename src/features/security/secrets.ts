@@ -10,7 +10,7 @@ const TOKENS = [
   /\bsk-(proj-)?[A-Za-z0-9_-]{20,}/g,
 ];
 
-const ENV_LINE = /^(\s*[A-Z][A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|PRIVATE_KEY)[A-Z0-9_]*\s*[=:]\s*['"]?)([^\s'"]{8,})/gm;
+const ENV_LINE = /^([ \t]*[A-Z][A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|PRIVATE_KEY)[A-Z0-9_]*[ \t]*[=:][ \t]*['"]?)([^\s'"]{8,})/gm;
 
 export function redactSecrets(input: string) {
   let redactions = 0;

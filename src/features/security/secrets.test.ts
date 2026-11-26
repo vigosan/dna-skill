@@ -33,4 +33,9 @@ describe("redactSecrets", () => {
     const rules = "- Never commit secrets\n- Set API_TOKEN in .env.local\n- Run pnpm test before pushing";
     expect(redactSecrets(rules)).toEqual({ text: rules, redactions: 0 });
   });
+
+  it("doesn't let an empty secret line swallow the next line, so real instructions are never redacted by mistake", () => {
+    const text = "AUTH_SECRET=\nNEXT_PUBLIC_APP_URL=http://localhost:3000";
+    expect(redactSecrets(text)).toEqual({ text, redactions: 0 });
+  });
 });
