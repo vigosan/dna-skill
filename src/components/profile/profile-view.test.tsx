@@ -1,12 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { loadProfile, type Profile } from "@/features/profiles/load";
+import { loadProfile, type LoadedProfile } from "@/lib/profiles/load";
 import { ProfileView } from "./profile-view";
 
 vi.mock("@/components/dna/helix-canvas", () => ({ HelixCanvas: () => <div data-testid="helix" /> }));
 
-let profile: Profile;
+let profile: LoadedProfile;
 
 beforeAll(async () => {
   profile = (await loadProfile("vigosan"))!;

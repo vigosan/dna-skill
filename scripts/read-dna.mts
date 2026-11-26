@@ -5,7 +5,7 @@ import { compareTechnologies, draftDna } from "@/features/analysis/draft";
 import { extractRules } from "@/features/analysis/instructions/extract";
 import type { AccountSnapshot } from "@/features/analysis/snapshot";
 import { parseGithubUsername } from "@/features/github/username";
-import { loadProfile } from "@/features/profiles/load";
+import { loadProfile } from "@/lib/profiles/load";
 import { estimateCostUsd, modelFor } from "@/lib/ai/models";
 import { collectAccount } from "@/lib/github/collect";
 

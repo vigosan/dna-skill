@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listProfiles, loadProfile, packageFiles } from "./load";
+import { listProfiles, loadProfile, packageFiles, readProfile } from "./load";
 
 describe("loadProfile", () => {
   it("loads a published profile with its validated DNA and every skill in the manifest", async () => {
@@ -20,8 +20,22 @@ describe("loadProfile", () => {
     expect(await loadProfile("octocat")).toBeNull();
   });
 
+  it("finds a profile whatever the username's casing, like GitHub", async () => {
+    expect((await loadProfile("VigoSan"))?.dna.identity.githubUsername).toBe("vigosan");
+  });
+
+  it("knows whether the profile was edited since dna generated it", async () => {
+    expect((await loadProfile("vigosan"))?.edited).toBe(false);
+    expect((await loadProfile("edited-demo"))?.edited).toBe(true);
+  });
+
+  it("keeps the reason an invalid profile repo is not shown", async () => {
+    expect(await readProfile("broken-demo")).toEqual({ status: "invalid", reason: "identity mismatch" });
+    expect(await readProfile("octocat")).toEqual({ status: "missing" });
+  });
+
   it.each(["../../etc", "vigosan/../../etc", "..", "", "github.com/vigosan"])(
-    "rejects %j before touching the disk, so a crafted username can't read other files",
+    "rejects %j before reading anything, so a crafted username can't read other files",
     async (username) => {
       expect(await loadProfile(username)).toBeNull();
     },

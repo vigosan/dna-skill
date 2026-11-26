@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { archetypeName } from "@/features/archetypes/catalog";
 import { helixFromDna } from "@/features/helix/from-dna";
-import { listProfiles, loadProfile } from "@/features/profiles/load";
+import { profileStaticParams, loadProfile } from "@/lib/profiles/load";
 import { ProfileCard, cardFonts } from "@/features/social-cards/profile-card";
 
 export const size = { width: 1200, height: 630 };
@@ -9,7 +9,7 @@ export const contentType = "image/png";
 export const alt = "Developer DNA card";
 
 export async function generateStaticParams() {
-  return (await listProfiles()).map((username) => ({ username }));
+  return profileStaticParams();
 }
 
 export async function renderProfileCard(username: string, { width, height }: { width: number; height: number }) {

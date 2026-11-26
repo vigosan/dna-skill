@@ -1,5 +1,5 @@
 import { zipSync } from "fflate";
-import { loadProfile, packageFiles } from "@/features/profiles/load";
+import { loadProfile, packageFiles } from "@/lib/profiles/load";
 
 export async function GET(request: Request, { params }: RouteContext<"/api/skills/[username]">) {
   const { username } = await params;

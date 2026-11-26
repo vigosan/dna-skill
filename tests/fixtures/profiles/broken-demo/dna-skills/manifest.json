@@ -1,0 +1,44 @@
+{
+  "profile": "https://dna.vicent.io/@vigosan",
+  "dnaVersion": "0.1-poc",
+  "generatedAt": "2026-11-25",
+  "generator": "dna (hand-built proof of concept)",
+  "skills": [
+    {
+      "name": "vigosan-methodology",
+      "confidence": "high",
+      "sources": [
+        "global CLAUDE.md",
+        "interview",
+        "16 public repos"
+      ]
+    },
+    {
+      "name": "vigosan-frontend",
+      "confidence": "medium",
+      "sources": [
+        "9 React repos",
+        "welist-io and miguelsoro-com CLAUDE.md"
+      ]
+    },
+    {
+      "name": "vigosan-product-design",
+      "confidence": "high",
+      "scope": "own products only",
+      "sources": [
+        "welist-io style guide",
+        "interview"
+      ]
+    },
+    {
+      "name": "vigosan-character",
+      "confidence": "medium",
+      "layer": "character",
+      "sources": [
+        "personal interview",
+        "global CLAUDE.md",
+        "design session"
+      ]
+    }
+  ]
+}

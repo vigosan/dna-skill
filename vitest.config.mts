@@ -8,5 +8,6 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    env: { DNA_PROFILES_DIR: "tests/fixtures/profiles" },
   },
 });

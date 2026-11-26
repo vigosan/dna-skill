@@ -12,6 +12,30 @@ test("says the helix is drawn from the DNA and that its human strand is still pe
   await expect(page.getByTestId("helix-legend")).toHaveText("technical strand · human strand pending");
 });
 
+test("shows who published the profile, never a dna verification", async ({ page }) => {
+  await page.goto("/@vigosan");
+  await expect(page.getByTestId("publisher")).toHaveText("published by @vigosan");
+  await expect(page.getByText(/verified by dna/i)).toHaveCount(0);
+});
+
+test("serves the same profile for any username casing", async ({ page }) => {
+  await page.goto("/@VigoSan");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vicent Gozalbes");
+});
+
+test("says when a profile was edited since dna generated it", async ({ page }) => {
+  await page.goto("/@edited-demo");
+  await expect(page.getByTestId("edited-note")).toBeVisible();
+  await page.goto("/@vigosan");
+  await expect(page.getByTestId("edited-note")).toHaveCount(0);
+});
+
+test("explains why an invalid profile repo isn't shown", async ({ page }) => {
+  await page.goto("/@broken-demo");
+  await expect(page.getByTestId("invalid-profile")).toContainText("identity mismatch");
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+});
+
 test("shows not-found, unindexed, for accounts without a published profile", async ({ page }) => {
   await page.goto("/@octocat");
   await expect(page.getByText(/could not be found/i)).toBeVisible();

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { ARCHETYPES } from "@/features/archetypes/catalog";
-import type { PublishedDna } from "@/features/profiles/load";
+import type { PublishedDna } from "@/features/profiles/schema";
 import type { z } from "zod";
 
 type Dna = z.infer<typeof PublishedDna>;

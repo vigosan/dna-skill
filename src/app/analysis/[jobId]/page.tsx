@@ -5,7 +5,7 @@ import { AnalysisView } from "@/components/analysis/analysis-view";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
 import { parsePreviewJobId, parseScenario } from "@/features/analysis/preview";
-import { listProfiles } from "@/features/profiles/load";
+import { listProfiles } from "@/lib/profiles/load";
 
 export const metadata: Metadata = {
   title: "dna — Reading your DNA",
@@ -31,7 +31,7 @@ async function Analysis({ params, searchParams }: PageProps<"/analysis/[jobId]">
   const { scenario } = await searchParams;
   const username = parsePreviewJobId(jobId);
   if (!username) notFound();
-  const published = (await listProfiles()).includes(username);
+  const published = (await listProfiles().catch((): string[] => [])).includes(username.toLowerCase());
   return (
     <AnalysisView
       username={username}

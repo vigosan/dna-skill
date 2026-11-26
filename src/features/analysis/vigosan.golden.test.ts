@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PublishedDna } from "@/features/profiles/load";
+import { PublishedDna } from "@/features/profiles/schema";
 import { compareTechnologies, draftDna } from "./draft";
 import type { AccountSnapshot } from "./snapshot";
 

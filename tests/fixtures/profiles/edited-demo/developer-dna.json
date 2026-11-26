@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0",
+  "dnaVersion": "0.1-poc",
+  "createdAt": "2026-11-25T00:00:00Z",
+  "identity": {
+    "githubUsername": "edited-demo",
+    "displayName": "Edited Demo"
+  },
+  "archetype": {
+    "primary": "indie-hacker",
+    "secondary": "polyglot",
+    "reasons": [
+      {
+        "criterion": "Ships complete products end to end, including releases and distribution",
+        "evidence": [
+          "cuts (desktop + mobile + web, Homebrew tap, auto-update)",
+          "miguelsoro-com (e-commerce with PayPal)",
+          "welist-io (web + mobile + API)"
+        ]
+      },
+      {
+        "criterion": "Works across several language ecosystems",
+        "evidence": [
+          "TypeScript",
+          "Swift (nada, cuts)",
+          "C++ (oh-my-dj)",
+          "Python (tracklist)"
+        ]
+      }
+    ],
+    "overriddenByUser": false
+  },
+  "technologies": [
+    {
+      "id": "typescript",
+      "repoCount": 8,
+      "confidence": "high",
+      "provenance": "observed"
+    },
+    {
+      "id": "react",
+      "repoCount": 9,
+      "confidence": "high",
+      "provenance": "observed"
+    },
+    {
+      "id": "tailwindcss",
+      "repoCount": 9,
+      "confidence": "high",
+      "provenance": "observed"
+    },
+    {
+      "id": "nextjs",
+      "repoCount": 7,
+      "confidence": "high",
+      "provenance": "observed"
+    },
+    {
+      "id": "vitest",
+      "repoCount": 5,
+      "confidence": "high",
+      "provenance": "observed"
+    },
+    {
+      "id": "tanstack-query",
+      "repoCount": 2,
+      "confidence": "medium",
+      "provenance": "observed"
+    },
+    {
+      "id": "expo",
+      "repoCount": 2,
+      "confidence": "medium",
+      "provenance": "observed"
+    },
+    {
+      "id": "github-actions",
+      "repoCount": 5,
+      "confidence": "high",
+      "provenance": "observed"
+    },
+    {
+      "id": "swift",
+      "repoCount": 2,
+      "confidence": "medium",
+      "provenance": "observed"
+    },
+    {
+      "id": "electron",
+      "repoCount": 1,
+      "confidence": "low",
+      "provenance": "observed"
+    }
+  ],
+  "confirmedPreferences": [
+    {
+      "statement": "TDD always, red first, for every behaviour change",
+      "source": "interview + global CLAUDE.md"
+    },
+    {
+      "statement": "Layered architecture (domain / application / infra) in every project",
+      "source": "interview"
+    },
+    {
+      "statement": "Ask before choosing a stack for a new web project",
+      "source": "interview"
+    },
+    {
+      "statement": "Black-and-white minimal design applies to own products only",
+      "source": "interview"
+    }
+  ],
+  "uncertainties": [
+    {
+      "topic": "native conventions",
+      "suggestedQuestion": "How do you structure Swift and C++ projects compared with your TypeScript ones?"
+    },
+    {
+      "topic": "code review",
+      "suggestedQuestion": "What are the first three things you check when reviewing someone else's pull request?"
+    }
+  ],
+  "scope": {
+    "reposConsidered": 72,
+    "reposAnalysed": 16,
+    "includesPrivate": false,
+    "limitations": [
+      "Only public repositories; 14 recent private repositories were not read",
+      "No public pull request reviews to learn review standards from",
+      "Swift, C++ and Python sampled lightly"
+    ]
+  }
+}

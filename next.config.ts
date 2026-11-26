@@ -5,10 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   outputFileTracingIncludes: {
-    "/api/skills/\\[username\\]": ["./profiles/**/*"],
-    "/u/\\[username\\]/**": ["./profiles/**/*", "./src/assets/fonts/*"],
-    "/u/\\[username\\]": ["./profiles/**/*"],
-    "/analysis/\\[jobId\\]": ["./profiles/**/*"],
+    "/u/\\[username\\]/**": ["./src/assets/fonts/*"],
   },
   async rewrites() {
     return [

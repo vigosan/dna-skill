@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HelixCanvas } from "@/components/dna/helix-canvas";
 import { archetypeName } from "@/features/archetypes/catalog";
 import { helixFromDna } from "@/features/helix/from-dna";
-import type { Profile } from "@/features/profiles/load";
+import type { LoadedProfile } from "@/lib/profiles/load";
 import { SkillRow } from "./skill-row";
 
 const TECHNOLOGY_NAMES: Record<string, string> = {
@@ -18,7 +18,7 @@ const TECHNOLOGY_NAMES: Record<string, string> = {
   electron: "Electron",
 };
 
-export function ProfileView({ profile }: { profile: Profile }) {
+export function ProfileView({ profile }: { profile: LoadedProfile }) {
   const { dna, manifest, skills } = profile;
   const username = dna.identity.githubUsername;
   const helix = helixFromDna(dna);
@@ -33,6 +33,14 @@ export function ProfileView({ profile }: { profile: Profile }) {
             {dna.identity.displayName}
           </h1>
           <p className="mt-2 font-mono text-sm text-muted">@{username}</p>
+          <p data-testid="publisher" className="mt-1 font-mono text-xs text-muted">
+            published by @{username}
+          </p>
+          {profile.edited && (
+            <p data-testid="edited-note" className="mt-1 font-mono text-xs text-muted">
+              edited since dna generated it
+            </p>
+          )}
           <p data-testid="archetype" className="mt-8 text-xl">
             {archetypes.join(" · ")}
           </p>

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "files": {
+    "developer-dna.json": "caaac2b7fee2d06fe196e77cfe4df11dd32f04653e48ae625e01644280d15382",
+    "dna-skills/manifest.json": "50e24722d2986a70c49458ba21218937c912a75bf331d49b9a3c0e1aaf4802d6",
+    "dna-skills/vigosan-character/SKILL.md": "4d54038051b515bc340be5a4c9e74c4ec331f7408e742d00ae91f3933e1a8f4e",
+    "dna-skills/vigosan-character/references/evidence.md": "01ebb1ec029c07e8480fad35d359679da5f2dacba58f754bdb55931392323e38",
+    "dna-skills/vigosan-frontend/SKILL.md": "d883436dccccf75e59ff4d910591704ba05bf13e4d018970955bf5ee665ba408",
+    "dna-skills/vigosan-methodology/SKILL.md": "932c3807d3d402d75c1b34a9a53cbbd0cc9ab5c154e7a70a1bb387fcd7179a8e",
+    "dna-skills/vigosan-methodology/references/evidence.md": "091e669a3525f7f0002d508f4b899746836658ccda6ed2c852320ef0231c2c0a",
+    "dna-skills/vigosan-product-design/SKILL.md": "4155799eb095d1b14e353fa0c09362663178ce0ec08c7ad1a422e2a64bc629f2"
+  }
+}
