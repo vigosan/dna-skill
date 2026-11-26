@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 export function readRepoFiles(dir: string): Map<string, string> {
-  const root = path.join(process.cwd(), dir);
+  const root = path.resolve(process.cwd(), dir);
   return new Map(
     readdirSync(root, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())

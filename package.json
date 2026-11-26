@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "dna:read": "tsx scripts/read-dna.mts"
+    "dna:read": "tsx scripts/read-dna.mts",
+    "dna:seal": "tsx scripts/seal-profile.mts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.108",
