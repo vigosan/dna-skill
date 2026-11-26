@@ -4,6 +4,7 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { compareTechnologies, draftDna } from "@/features/analysis/draft";
+import { findConflicts } from "@/features/analysis/instructions/conflicts";
 import { extractRules, promptFor } from "@/features/analysis/instructions/extract";
 import type { AccountSnapshot } from "@/features/analysis/snapshot";
 import { parseGithubUsername } from "@/features/github/username";
@@ -79,6 +80,7 @@ if (values.rules) {
   console.log(`\nabout to send to ${local ? "Claude Code (your subscription)" : "the Claude API (your key)"}:`);
   sources.forEach((source) => console.log(`  ${source.repo}/${source.path}  ${source.text.length} chars`));
   console.log(`  ${prompt.length} chars in total, ${redactions} secrets redacted, nothing else from your repositories`);
+  console.log("  then the rules it extracts, in a second call, to find the ones that contradict each other");
   if (values["dry-run"]) {
     console.log(`\n${prompt}\n\ndry run: nothing was sent`);
     process.exit(0);
@@ -90,7 +92,7 @@ if (values.rules) {
       process.exit(0);
     }
   }
-  const { rules, dropped, usage } = await extractRules({ sources, model: await modelFor("synthesize", { local, fetch: network }) });
+  const { rules, dropped, usage: extraction } = await extractRules({ sources, model: await modelFor("synthesize", { local, fetch: network }) });
   for (const scope of ["global", "project"] as const) {
     console.log(`\nconfirmed rules (${scope})`);
     rules
@@ -98,6 +100,14 @@ if (values.rules) {
       .forEach((rule) => console.log(`  [${rule.category}] ${rule.statement}  <- ${rule.sources.map((s) => `${s.repo}/${s.path}`).join(", ")}`));
   }
   console.log(`\ndropped: ${dropped.projectFacts} project facts, ${dropped.unsourced} unsourced`);
+  const { questions, dropped: ungrounded, usage: comparison } = await findConflicts({ rules, model: await modelFor("synthesize", { local, fetch: network }) });
+  console.log(`\ninterview: ${questions.length} questions from contradicting rules${ungrounded ? `, ${ungrounded} ungrounded dropped` : ""}`);
+  questions.forEach(({ topic, question, options, rules: involved }) => {
+    console.log(`  ${topic}: ${question}`);
+    involved.forEach((rule) => console.log(`    - ${rule.statement}  <- ${rule.sources.map((s) => `${s.repo}/${s.path}`).join(", ")}`));
+    console.log(`    options: ${options.join(" | ")}`);
+  });
+  const usage = { inputTokens: extraction.inputTokens + comparison.inputTokens, outputTokens: extraction.outputTokens + comparison.outputTokens };
   console.log(`tokens: ${usage.inputTokens} in, ${usage.outputTokens} out${local ? " via Claude Code with your subscription; counts include Claude Code's own prompt" : ""}`);
   if (!local) console.log(`estimated cost: $${estimateCostUsd("synthesize", usage).toFixed(4)}`);
   if (reference) {

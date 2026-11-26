@@ -30,7 +30,7 @@ See [the design](./superpowers/specs/2026-11-26-dna-terminal-design.md). Each st
 |---|---|
 | 0. Docs match the design | ✅ |
 | 1. Profile repo format; web reads profiles from `<user>/dna`; migrate @vigosan | ✅ github.com/vigosan/dna is the first profile repo |
-| 2. Engine: rule dedupe/prioritisation, contradictions → interview, DNA assembly, skill generation | 🧪 first slice: `pnpm dna:read` selects repos, detects technologies (all 10 of @vigosan's reviewed ones) and extracts confirmed rules from agent instructions with source checks (`--rules`, `--local`) |
+| 2. Engine: rule dedupe/prioritisation, contradictions → interview, DNA assembly, skill generation | 🧪 first slice: `pnpm dna:read` selects repos, detects technologies (all 10 of @vigosan's reviewed ones) and extracts confirmed rules from agent instructions with source checks (`--rules`, `--local`), then turns contradicting rules into up to 6 interview questions (5 on @vigosan's files, including Conventional Commits vs no prefixes). Asking them, prioritisation, DNA assembly and skill generation to do |
 | 3. Local `dna` (Ink): journey, local install, publish via `gh`; `dna install <user>` | 📋 |
 | 4. Web: terminal.shop-style landing, search, recommendations | 🧪 pre-launch teaser landing done; search and recommendations to do |
 | 5. ~~SSH door~~ | Dropped 2026-11-26: dna runs only on the user's machine |
