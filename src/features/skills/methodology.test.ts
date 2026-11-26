@@ -46,6 +46,11 @@ describe("methodologySkill", () => {
     expect(skill.content).not.toContain("allowed-tools");
   });
 
+  it("writes acronyms in topic headings the way people write them", () => {
+    const api = methodologySkill({ ...input, instructions: [{ text: "Return JSON:API documents.", group: "api-design" }], uncertainties: [] });
+    expect(api.content).toContain("## API design");
+  });
+
   it("leaves out empty sections", () => {
     const bare = methodologySkill({ ...input, instructions: [{ text: "Write the failing test first.", group: "testing" }], uncertainties: [] });
     expect(bare.content).not.toContain("## Confirmed in the interview");

@@ -65,6 +65,6 @@ function rank(group: string) {
 }
 
 function title(group: string) {
-  const words = group.replaceAll("-", " ");
+  const words = group.replaceAll("-", " ").replace(/^api\b/, "API");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
