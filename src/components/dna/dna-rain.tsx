@@ -93,7 +93,7 @@ export function DnaRain() {
       ref={canvasRef}
       aria-hidden="true"
       data-testid="dna-rain"
-      className="pointer-events-none fixed inset-0 -z-10 size-full font-mono text-text [mask-image:linear-gradient(to_right,rgb(0_0_0/0.2)_0%,rgb(0_0_0/0.2)_42%,black_72%)] max-lg:[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.2)_0%,rgb(0_0_0/0.2)_55%,black_85%)]"
+      className="pointer-events-none fixed inset-0 -z-10 size-full font-mono text-text [mask-image:linear-gradient(to_right,rgb(0_0_0/0.45)_0%,black_100%)] max-lg:[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.45)_0%,black_100%)]"
     />
   );
 }
