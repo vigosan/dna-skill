@@ -1,5 +1,7 @@
 import type { z } from "zod";
 import { isEdited } from "./generated";
+
+export { isProfilePath } from "./layout";
 import { Manifest, PublishedDna, type Profile } from "./schema";
 
 export type RepoFiles = Map<string, string>;

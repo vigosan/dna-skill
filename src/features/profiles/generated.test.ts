@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readRepoFiles } from "../../../tests/support/repo-files";
 import { GENERATED_PATH, generatedRecord, isEdited } from "./generated";
+import { isProfilePath } from "./repo";
 
 const sealed = () => {
   const files = readRepoFiles("tests/fixtures/profiles/vigosan");
@@ -25,5 +26,12 @@ describe("isEdited", () => {
     const files = readRepoFiles("tests/fixtures/profiles/vigosan");
     files.delete(GENERATED_PATH);
     expect(isEdited(files)).toBe(true);
+  });
+
+  it("ignores files outside the profile layout, so sealing a cloned repo (.git, LICENSE) still reads as not edited on the web", () => {
+    const clone = sealed().set(".git/HEAD", "ref: refs/heads/main").set("LICENSE", "MIT");
+    const sealedClone = new Map(clone).set(GENERATED_PATH, JSON.stringify(generatedRecord(clone)));
+    const asTheWebSeesIt = new Map([...sealedClone].filter(([path]) => isProfilePath(path)));
+    expect(isEdited(asTheWebSeesIt)).toBe(false);
   });
 });
