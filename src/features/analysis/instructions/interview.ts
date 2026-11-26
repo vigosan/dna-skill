@@ -13,7 +13,7 @@ export function resolveInterview(questions: InterviewQuestion[], answers: Answer
     uncertainties: questions
       .filter((_, i) => answers[i] === null || answers[i] === undefined)
       .map(({ topic, question }) => ({ topic, suggestedQuestion: question })),
-    settledRules: answered.flatMap(({ question }) => question.rules),
+    settledRules: questions.flatMap((question) => question.rules),
   };
 }
 

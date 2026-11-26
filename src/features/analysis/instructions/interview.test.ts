@@ -37,8 +37,13 @@ describe("resolveInterview", () => {
   });
 
   it("lists the rules each answer settles, so they can be left out of the skills instead of contradicting the answer", () => {
-    const { settledRules } = resolveInterview([commits, memo], [1, null]);
+    const { settledRules } = resolveInterview([commits], [1]);
     expect(settledRules).toEqual(commits.rules);
+  });
+
+  it("also sets aside the rules of a skipped question, so an agent never gets both sides of a contradiction", () => {
+    const { settledRules } = resolveInterview([commits, memo], [1, null]);
+    expect(settledRules).toEqual([...commits.rules, ...memo.rules]);
   });
 });
 
