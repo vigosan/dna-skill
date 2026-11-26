@@ -21,8 +21,8 @@ interface Controls {
 }
 
 const ROTATION_SPEED = 0.32;
-const BRUSH_SHARE = 0.16;
-const BREAK_FORCE = 2.2;
+const BRUSH_SHARE = 0.12;
+const BREAK_FORCE = 1.4;
 const SETTLED = 0.5;
 const POINTER_DECAY = 10;
 const SCATTER_MIN = 40;

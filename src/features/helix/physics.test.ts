@@ -62,8 +62,9 @@ describe("breaking the helix", () => {
   });
 
   it("keeps broken pieces loose for a moment instead of snapping back at once", () => {
-    const body = run({ x: 120, y: 0, vx: 0, vy: 0 }, 1, undefined, LOOSE);
-    expect(body.x).toBeGreaterThan(70);
+    const loose = run({ x: 120, y: 0, vx: 0, vy: 0 }, 0.6, undefined, LOOSE);
+    const calm = run({ x: 120, y: 0, vx: 0, vy: 0 }, 0.6);
+    expect(loose.x).toBeGreaterThan(calm.x * 2);
   });
 
   it("snaps a broken piece home faster than the calm return, with only a small overshoot because it was thrown", () => {
