@@ -22,15 +22,21 @@ export function Hero() {
           <a
             href={SOURCE_URL}
             data-testid="follow-github"
-            className="inline-flex h-11 items-center rounded-full bg-text px-5 text-sm font-medium text-bg transition-[scale,opacity] duration-150 ease-(--ease-out) hover:opacity-90 active:scale-[0.97]"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-text px-5 text-sm font-medium text-bg transition-[scale,opacity] duration-150 ease-(--ease-out) outline-offset-4 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-text active:scale-[0.97]"
           >
-            Follow it on GitHub
+            Follow on GitHub
+            <span aria-hidden>↗</span>
           </a>
-          <p className="mt-3 text-sm text-muted">Star or watch the repo to hear when it ships. Open source.</p>
+          <p className="mt-3 text-sm text-muted">Star or watch to hear when it ships. Open source.</p>
         </div>
-        <div style={delay(240)} className="enter mt-12 max-w-[440px] space-y-5">
-          <CommandLine comment="from your machine" command="npx getdna" soon />
-          <CommandLine comment="or with nothing to install" command="ssh dna.vicent.io" soon />
+        <div style={delay(240)} className="enter mt-14 max-w-[440px] border-t border-border pt-6">
+          <p data-testid="commands-soon" className="font-mono text-xs text-muted">
+            arriving in your terminal
+          </p>
+          <div className="mt-4 space-y-2">
+            <CommandLine comment="from your machine" command="npx getdna" soon />
+            <CommandLine comment="nothing to install" command="ssh dna.vicent.io" soon />
+          </div>
         </div>
       </div>
       <HelixCanvas

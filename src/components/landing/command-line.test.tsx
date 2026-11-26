@@ -19,9 +19,9 @@ describe("CommandLine", () => {
     expect(screen.getByTestId("copy-command")).toHaveTextContent("copied");
   });
 
-  it("says when a command isn't live yet and doesn't offer to copy it, so nobody runs it expecting it to work", () => {
+  it("shows a command that isn't live yet as a plain line without a copy button, so nobody runs it expecting it to work", () => {
     render(<CommandLine comment="x" command="npx getdna" soon />);
-    expect(screen.getByTestId("command-soon")).toHaveTextContent("soon");
+    expect(screen.getByTestId("command-preview")).toHaveTextContent("npx getdna");
     expect(screen.queryByTestId("copy-command")).not.toBeInTheDocument();
   });
 });

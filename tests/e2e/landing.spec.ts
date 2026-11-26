@@ -64,7 +64,8 @@ test("says dna isn't out yet and offers to follow it on GitHub, without promisin
   await page.goto("/");
   await expect(page.getByTestId("coming-soon")).toBeVisible();
   await expect(page.getByTestId("follow-github")).toHaveAttribute("href", "https://github.com/vigosan/getdna");
-  await expect(page.getByTestId("command-soon")).toHaveCount(2);
+  await expect(page.getByTestId("commands-soon")).toBeVisible();
+  await expect(page.getByTestId("command-preview")).toHaveCount(2);
   await expect(page.getByTestId("copy-command")).toHaveCount(0);
   await expect(page.getByTestId("featured-profile")).toHaveCount(0);
 });
