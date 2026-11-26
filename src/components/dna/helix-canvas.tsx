@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInView } from "@/components/motion/use-in-view";
 import { complementOf, createParticles, project, type Box } from "@/features/helix/helix";
-import { brush, settle, type Body, type Vector } from "@/features/helix/physics";
+import { CALM, LOOSE, SNAP, breakHold, brush, settle, type Body, type Vector } from "@/features/helix/physics";
 import { appearance, strandAlpha, type HumanStrand } from "@/features/helix/still";
 
 interface HelixCanvasProps {
@@ -21,7 +21,9 @@ interface Controls {
 }
 
 const ROTATION_SPEED = 0.32;
-const BRUSH_RADIUS = 70;
+const BRUSH_SHARE = 0.16;
+const BREAK_FORCE = 2.2;
+const SETTLED = 0.5;
 const POINTER_DECAY = 10;
 const SCATTER_MIN = 40;
 const SCATTER_RANGE = 160;
@@ -77,6 +79,7 @@ export function HelixCanvas({ seed, label, bases, human = "drawn", built = 1, cl
       return { ...body, vx: body.vx + Math.cos(direction) * speed, vy: body.vy + Math.sin(direction) * speed };
     };
 
+    const brokenUntil = particles.map(() => 0);
     const bodies: Body[] = particles.map(() => {
       if (still) return { x: 0, y: 0, vx: 0, vy: 0 };
       const direction = Math.random() * Math.PI * 2;
@@ -125,15 +128,24 @@ export function HelixCanvas({ seed, label, bases, human = "drawn", built = 1, cl
       shown += (target - shown) * (1 - Math.exp(-BUILD_RATE * dt));
       const decay = Math.exp(-POINTER_DECAY * dt);
       pointerVelocity = { x: pointerVelocity.x * decay, y: pointerVelocity.y * decay };
+      const clock = now / 1000;
+      const radius = Math.min(box.width, box.height) * BRUSH_SHARE;
+      const speed = Math.hypot(pointerVelocity.x, pointerVelocity.y);
       particles.forEach((particle, i) => {
         const body = bodies[i];
         let force = { x: 0, y: 0 };
         if (pointer) {
           const home = project(particle, angle, box);
-          const push = brush({ x: home.x + body.x, y: home.y + body.y }, pointer, pointerVelocity, BRUSH_RADIUS);
-          force = { x: push.x * particle.weight, y: push.y * particle.weight };
+          const push = brush({ x: home.x + body.x, y: home.y + body.y }, pointer, pointerVelocity, radius);
+          const hold = push.x || push.y ? breakHold(particle.s, speed) : null;
+          const gain = particle.weight * (hold === null ? 1 : BREAK_FORCE);
+          if (hold !== null) brokenUntil[i] = Math.max(brokenUntil[i], clock + hold);
+          force = { x: push.x * gain, y: push.y * gain };
         }
-        bodies[i] = settle(body, dt, force);
+        const broken = clock < brokenUntil[i];
+        const snapping = !broken && brokenUntil[i] > 0;
+        bodies[i] = settle(body, dt, force, broken ? LOOSE : snapping ? SNAP : CALM);
+        if (snapping && Math.hypot(bodies[i].x, bodies[i].y) < SETTLED && Math.hypot(bodies[i].vx, bodies[i].vy) < SETTLED) brokenUntil[i] = 0;
       });
       draw();
     };
