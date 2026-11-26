@@ -15,7 +15,7 @@ export interface Spring {
   damping: number;
 }
 
-export const CALM: Spring = { response: 1.2, damping: 1 };
+export const CALM: Spring = { response: 1.6, damping: 1 };
 export const LOOSE: Spring = { response: 5, damping: 1 };
 export const SNAP: Spring = { response: 1, damping: 0.8 };
 

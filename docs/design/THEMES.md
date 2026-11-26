@@ -38,7 +38,7 @@ Rules:
 - No animation library. Hero text enters with a short CSS stagger; theme changes fade colours over 200 ms.
 - Monospace only for things that are code: the command line, the username input, the base letters.
 - The signature visual is a DNA double helix drawn as particles on a canvas: strands are dots, rungs are base pairs (A–T, G–C) in mono, and opacity encodes depth.
-- On load the particles assemble from a scatter, then the helix turns slowly. The cursor (or a finger dragged across it) brushes particles along its motion, in proportion to its speed; a resting cursor does nothing. Particles drift home on a critically damped spring (response 1.2 s, no overshoot). Typing a username re-spells the base pairs, and Reveal dissolves the helix and lets it reassemble.
+- On load the particles assemble from a scatter, then the helix turns slowly. The cursor (or a finger dragged across it) brushes particles along its motion, in proportion to its speed; a resting cursor does nothing. Particles drift home on a critically damped spring (response 1.6 s, no overshoot). A fast swipe (≥ 1400 px/s) breaks it: hit particles get a stronger push, stay loose for 0.6 s, then zip back from the bottom-left end to the top-right over 2.2 s on a slightly bouncy spring (response 1 s, damping 0.8). On a profile, the base pairs spell that person's DNA.
 - Reduced motion: a single still frame, no scatter, text fades only.
 
 ## Layout
