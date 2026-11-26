@@ -1,6 +1,6 @@
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
-import { extractRules, type InstructionSource } from "./extract";
+import { extractRules, promptFor, type InstructionSource } from "./extract";
 
 const sources: InstructionSource[] = [
   { id: "s1", repo: "dotfiles", path: "dot_claude/CLAUDE.md.tmpl", scope: "global", text: "- TDD: never skip the red phase\n- Commit titles only" },
@@ -72,5 +72,11 @@ describe("extractRules", () => {
   it("reports the tokens it used, so every analysis has a measured cost", async () => {
     const { usage } = await extractRules({ sources, model: modelReturning([tdd]) });
     expect(usage).toEqual({ inputTokens: 1200, outputTokens: 300 });
+  });
+
+  it("sends exactly the text promptFor shows, so the preview before sending is the truth", async () => {
+    const model = modelReturning([]);
+    await extractRules({ sources, model });
+    expect(JSON.stringify(model.doGenerateCalls[0].prompt)).toContain(JSON.stringify(promptFor(sources)).slice(1, -1));
   });
 });

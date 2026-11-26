@@ -52,7 +52,7 @@ export async function extractRules({ sources, model }: { sources: InstructionSou
   const result = await generateText({
     model,
     instructions: INSTRUCTIONS,
-    prompt: sources.map(fence).join("\n\n"),
+    prompt: promptFor(sources),
     output: Output.object({ schema: Extraction }),
   });
 
@@ -84,6 +84,10 @@ export async function extractRules({ sources, model }: { sources: InstructionSou
     dropped,
     usage: { inputTokens: result.usage.inputTokens ?? 0, outputTokens: result.usage.outputTokens ?? 0 },
   };
+}
+
+export function promptFor(sources: InstructionSource[]) {
+  return sources.map(fence).join("\n\n");
 }
 
 function fence(source: InstructionSource) {
