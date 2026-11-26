@@ -3,9 +3,11 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
+import { assembleDna } from "@/features/analysis/assemble";
 import { compareTechnologies, draftDna } from "@/features/analysis/draft";
+import { archetypeName } from "@/features/archetypes/catalog";
 import { findConflicts } from "@/features/analysis/instructions/conflicts";
-import { extractRules, promptFor } from "@/features/analysis/instructions/extract";
+import { extractRules, promptFor, type Rule } from "@/features/analysis/instructions/extract";
 import { parseAnswer, resolveInterview, type Answer } from "@/features/analysis/instructions/interview";
 import type { AccountSnapshot } from "@/features/analysis/snapshot";
 import { parseGithubUsername } from "@/features/github/username";
@@ -73,6 +75,9 @@ if (reference) {
   console.log(`  extra   ${extra.map(({ id, draft: d }) => `${id} (${d})`).join(", ") || "none"}`);
 }
 
+let rules: Rule[] | undefined;
+let interview: ReturnType<typeof resolveInterview> | undefined;
+
 if (values.rules) {
   const sources = account.instructions.map((file, i) => ({ id: `s${i + 1}`, ...file }));
   const local = values.local || process.env.DNA_AI === "local";
@@ -95,7 +100,9 @@ if (values.rules) {
       process.exit(0);
     }
   }
-  const { rules, dropped, usage: extraction } = await extractRules({ sources, model: await modelFor("synthesize", { local, fetch: network }) });
+  const extraction = await extractRules({ sources, model: await modelFor("synthesize", { local, fetch: network }) });
+  rules = extraction.rules;
+  const { dropped } = extraction;
   for (const scope of ["global", "project"] as const) {
     console.log(`\nconfirmed rules (${scope})`);
     rules
@@ -117,15 +124,11 @@ if (values.rules) {
     answers.push(answer);
   }
   asking?.close();
-  const interview = resolveInterview(questions, answers);
+  interview = resolveInterview(questions, answers);
   console.log("\nconfirmed preferences (your answers)");
   interview.confirmedPreferences.forEach(({ statement }) => console.log(`  ${statement}`));
   console.log(`still open: ${interview.uncertainties.length}`);
-  const interviewFile = path.join(homedir(), ".dna", username, "interview.json");
-  await mkdir(path.dirname(interviewFile), { recursive: true });
-  await writeFile(interviewFile, `${JSON.stringify({ confirmedPreferences: interview.confirmedPreferences, uncertainties: interview.uncertainties }, null, 2)}\n`);
-  console.log(`saved on this machine only: ${interviewFile}\n`);
-  const usage = { inputTokens: extraction.inputTokens + comparison.inputTokens, outputTokens: extraction.outputTokens + comparison.outputTokens };
+  const usage = { inputTokens: extraction.usage.inputTokens + comparison.inputTokens, outputTokens: extraction.usage.outputTokens + comparison.outputTokens };
   console.log(`tokens: ${usage.inputTokens} in, ${usage.outputTokens} out${local ? " via Claude Code with your subscription; counts include Claude Code's own prompt" : ""}`);
   if (!local) console.log(`estimated cost: $${estimateCostUsd("synthesize", usage).toFixed(4)}`);
   if (reference) {
@@ -134,4 +137,11 @@ if (values.rules) {
   }
 }
 
-console.log(`\nevery request is logged in ${AUDIT_LOG}`);
+const dna = assembleDna({ username, draft, rules, interview, now: new Date() });
+console.log(`\narchetype: ${archetypeName(dna.archetype.primary)}${dna.archetype.secondary ? `, then ${archetypeName(dna.archetype.secondary)}` : ""}`);
+dna.archetype.reasons.forEach(({ criterion, evidence }) => console.log(`  ${criterion}${evidence.length ? `: ${evidence.join(", ")}` : ""}`));
+const dnaFile = path.join(homedir(), ".dna", username, "developer-dna.json");
+await mkdir(path.dirname(dnaFile), { recursive: true });
+await writeFile(dnaFile, `${JSON.stringify(dna, null, 2)}\n`);
+console.log(`\nyour DNA, saved on this machine only: ${dnaFile}`);
+console.log(`every request is logged in ${AUDIT_LOG}`);

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PublishedDna } from "@/features/profiles/schema";
+import { assembleDna } from "./assemble";
 import { compareTechnologies, draftDna } from "./draft";
 import type { AccountSnapshot } from "./snapshot";
 
@@ -31,5 +32,10 @@ describe("draft DNA for @vigosan, from his recorded public GitHub", () => {
     const files = account.instructions.map(({ repo, path: file, scope }) => `${scope} ${repo}/${file}`);
     expect(files).toContain("global dotfiles/dot_claude/CLAUDE.md.tmpl");
     expect(files.filter((file) => file.includes("roios/"))).toEqual([]);
+  });
+
+  it("names the Polyglot archetype, the secondary one in the reviewed DNA, from technologies alone", () => {
+    const dna = assembleDna({ username: "vigosan", draft, now: new Date("2026-11-27T00:00:00Z") });
+    expect(dna.archetype.primary).toBe(reviewed.archetype.secondary);
   });
 });
