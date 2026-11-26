@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listProfiles, loadProfile, packageFiles, readProfile } from "./load";
+import { listProfiles, loadProfile, profileCacheLife, readProfile } from "./load";
 
 describe("loadProfile", () => {
   it("loads a published profile with its validated DNA and every skill in the manifest", async () => {
@@ -48,13 +48,22 @@ describe("listProfiles", () => {
   });
 });
 
-describe("packageFiles", () => {
+describe("readProfile package", () => {
   it("packages the manifest and every skill file under dna-skills/, and nothing else", async () => {
-    const files = await packageFiles("vigosan");
-    const paths = files?.map((file) => file.path) ?? [];
+    const result = await readProfile("vigosan");
+    if (result.status !== "ok") throw new Error(result.status);
+    const paths = result.package.map((file) => file.path);
     expect(paths).toContain("dna-skills/manifest.json");
     expect(paths).toContain("dna-skills/vigosan-methodology/SKILL.md");
     expect(paths).toContain("dna-skills/vigosan-methodology/references/evidence.md");
     expect(paths.every((path) => path.startsWith("dna-skills/") && !path.includes(".."))).toBe(true);
+  });
+});
+
+describe("profileCacheLife", () => {
+  it("caches what GitHub really said for hours, a missing repo for minutes, and an outage for seconds", () => {
+    expect(profileCacheLife({ status: "invalid", reason: "x" })).toBe("hours");
+    expect(profileCacheLife({ status: "missing" })).toBe("minutes");
+    expect(profileCacheLife({ status: "unavailable" })).toBe("seconds");
   });
 });

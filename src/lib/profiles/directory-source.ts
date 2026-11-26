@@ -13,9 +13,9 @@ export function directorySource(dir: string): ProfileSource {
     list,
     async files(username) {
       const parsed = parseGithubUsername(username);
-      if (!parsed.ok || parsed.username !== username) return null;
+      if (!parsed.ok || parsed.username !== username) return "missing";
       const name = username.toLowerCase();
-      if (!(await list()).includes(name)) return null;
+      if (!(await list()).includes(name)) return "missing";
       const base = path.join(root, name);
       const entries = await readdir(base, { recursive: true, withFileTypes: true });
       const files = await Promise.all(

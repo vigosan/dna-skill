@@ -1,6 +1,9 @@
 import { strFromU8, unzipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { readProfile } from "@/lib/profiles/load";
 import { GET } from "./route";
+
+vi.mock("@/lib/profiles/cached", () => ({ getProfile: (username: string) => readProfile(username) }));
 
 const call = (username: string, query = "") =>
   GET(new Request(`http://localhost/api/skills/${username}${query}`), { params: Promise.resolve({ username }) });

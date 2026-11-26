@@ -1,10 +1,11 @@
 import { zipSync } from "fflate";
-import { loadProfile, packageFiles } from "@/lib/profiles/load";
+import { getProfile } from "@/lib/profiles/cached";
 
 export async function GET(request: Request, { params }: RouteContext<"/api/skills/[username]">) {
   const { username } = await params;
-  const profile = await loadProfile(username);
-  if (!profile) return new Response("Not found", { status: 404 });
+  const result = await getProfile(username);
+  if (result.status !== "ok") return new Response("Not found", { status: 404 });
+  const { profile } = result;
 
   const skillName = new URL(request.url).searchParams.get("skill");
   if (skillName) {
@@ -18,8 +19,8 @@ export async function GET(request: Request, { params }: RouteContext<"/api/skill
     });
   }
 
-  const files = (await packageFiles(username)) ?? [];
-  const zip = zipSync(Object.fromEntries(files.map((file) => [file.path, new Uint8Array(file.content)])));
+  const encoder = new TextEncoder();
+  const zip = zipSync(Object.fromEntries(result.package.map((file) => [file.path, encoder.encode(file.content)])));
   return new Response(zip, {
     headers: {
       "content-type": "application/zip",

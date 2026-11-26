@@ -45,7 +45,8 @@ describe("githubSource.files", () => {
       raw("vigosan"),
     );
     const files = await githubSource({ fetch }).files("vigosan");
-    expect([...files!.keys()].sort()).toEqual([".dna/generated.json", "developer-dna.json", "dna-skills/manifest.json"]);
+    if (typeof files === "string") throw new Error(files);
+    expect([...files.keys()].sort()).toEqual([".dna/generated.json", "developer-dna.json", "dna-skills/manifest.json"]);
     expect(fetch.mock.calls.map(([url]) => String(url)).some((url) => url.includes("evil.sh"))).toBe(false);
   });
 
@@ -53,18 +54,40 @@ describe("githubSource.files", () => {
     const paths = Array.from({ length: 150 }, (_, i) => ({ path: `dna-skills/s${i}/SKILL.md` }));
     const fetch = fakeFetch(tree("big", [...paths, { path: "developer-dna.json", size: 300 * 1024 }]), raw("big"));
     const files = await githubSource({ fetch }).files("big");
-    expect(files!.size).toBeLessThanOrEqual(100);
-    expect(files!.has("developer-dna.json")).toBe(false);
+    if (typeof files === "string") throw new Error(files);
+    expect(files.size).toBeLessThanOrEqual(100);
+    expect(files.has("developer-dna.json")).toBe(false);
   });
 
-  it.each([403, 429, 500])("returns null when GitHub answers %i, so the page degrades instead of crashing", async (status) => {
+  it.each([403, 429, 500])("reports GitHub answering %i as unavailable, so a passing outage isn't cached as a missing profile", async (status) => {
     const fetch = fakeFetch(() => new Response("nope", { status }));
-    expect(await githubSource({ fetch }).files("vigosan")).toBeNull();
+    expect(await githubSource({ fetch }).files("vigosan")).toBe("unavailable");
+  });
+
+  it("reports a network failure as unavailable instead of crashing the page or the build", async () => {
+    const fetch = vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    });
+    expect(await githubSource({ fetch }).files("vigosan")).toBe("unavailable");
+    expect(await githubSource({ fetch }).list()).toEqual([]);
+  });
+
+  it("reports a repo that doesn't exist as missing", async () => {
+    const fetch = fakeFetch();
+    expect(await githubSource({ fetch }).files("octocat")).toBe("missing");
+  });
+
+  it("encodes each path segment, so a file named with # ? or % is fetched rather than truncated", async () => {
+    const fetch = fakeFetch(tree("vigosan", [{ path: "dna-skills/notes/v1#draft?.md" }, { path: "dna-skills/100%.md" }]), raw("vigosan"));
+    await githubSource({ fetch }).files("vigosan");
+    const urls = fetch.mock.calls.map(([url]) => String(url));
+    expect(urls).toContain("https://raw.githubusercontent.com/vigosan/dna/HEAD/dna-skills/notes/v1%23draft%3F.md");
+    expect(urls).toContain("https://raw.githubusercontent.com/vigosan/dna/HEAD/dna-skills/100%25.md");
   });
 
   it("rejects invalid usernames before any request", async () => {
     const fetch = fakeFetch();
-    expect(await githubSource({ fetch }).files("../x")).toBeNull();
+    expect(await githubSource({ fetch }).files("../x")).toBe("missing");
     expect(fetch).not.toHaveBeenCalled();
   });
 

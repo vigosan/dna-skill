@@ -4,7 +4,7 @@ import { githubSource } from "./github-source";
 
 export interface ProfileSource {
   list(): Promise<string[]>;
-  files(username: string): Promise<RepoFiles | null>;
+  files(username: string): Promise<RepoFiles | "missing" | "unavailable">;
 }
 
 export function profileSource(): ProfileSource {
