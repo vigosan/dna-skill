@@ -2,7 +2,6 @@ export type RuleSource = { kind: "confirmed" } | { kind: "observed"; repos: numb
 
 export const FEATURED_PROFILE = {
   username: "vigosan",
-  name: "Vicent Gozalbes",
   skills: ["vigosan-methodology", "vigosan-frontend", "vigosan-product-design", "vigosan-character"],
   rules: [
     { text: "TDD always. Watch the test fail for the right reason first.", source: { kind: "confirmed" } },

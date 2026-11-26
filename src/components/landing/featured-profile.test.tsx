@@ -21,6 +21,11 @@ describe("FeaturedProfile", () => {
     expect(screen.queryByText(/fictional/i)).not.toBeInTheDocument();
   });
 
+  it("shows only the public handle, so the home page never carries the developer's real name", () => {
+    render(<FeaturedProfile />);
+    expect(screen.getByTestId("featured-profile")).not.toHaveTextContent("Vicent Gozalbes");
+  });
+
   it("links to the full profile so visitors can install it", () => {
     render(<FeaturedProfile />);
     expect(screen.getByTestId("featured-profile-link")).toHaveAttribute("href", "/@vigosan");

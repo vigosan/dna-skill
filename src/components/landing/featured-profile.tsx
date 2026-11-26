@@ -12,9 +12,8 @@ export function FeaturedProfile() {
         <div>
           <p className="font-mono text-xs text-muted">$ dna install {profile.username}</p>
           <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">
-            {profile.name}, installable.
+            @{profile.username}, installable.
           </h2>
-          <p className="mt-1 font-mono text-sm text-muted">@{profile.username}</p>
           <p className="mt-4 max-w-[40ch] text-muted">
             {profile.skills.length} skills from his public repos, the rules he already wrote for his agents, and eight
             questions.
