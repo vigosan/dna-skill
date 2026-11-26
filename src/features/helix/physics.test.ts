@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { brush, settle, type Body } from "./physics";
+import { BREAK_SPEED, LOOSE, SNAP, breakHold, brush, settle, type Body, type Spring } from "./physics";
 
 const FRAME = 1 / 60;
 const STILL = { x: 0, y: 0 };
 
-function run(body: Body, seconds: number, onFrame?: (body: Body) => void) {
+function run(body: Body, seconds: number, onFrame?: (body: Body) => void, spring?: Spring) {
   for (let t = 0; t < seconds; t += FRAME) {
-    body = settle(body, FRAME, { x: 0, y: 0 });
+    body = settle(body, FRAME, { x: 0, y: 0 }, spring);
     onFrame?.(body);
   }
   return body;
@@ -46,5 +46,31 @@ describe("brush", () => {
 
   it("leaves particles outside the radius untouched", () => {
     expect(brush({ x: 150, y: 0 }, STILL, { x: 800, y: 0 }, 80)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("breaking the helix", () => {
+  it("only breaks under a fast swipe, so a slow cursor still just brushes", () => {
+    expect(breakHold(0, BREAK_SPEED * 0.5)).toBeNull();
+    expect(breakHold(0, BREAK_SPEED * 1.5)).not.toBeNull();
+  });
+
+  it("re-zips from one end to the other, like DNA closing after replication", () => {
+    const fast = BREAK_SPEED * 2;
+    expect(breakHold(-0.5, fast)!).toBeLessThan(breakHold(0, fast)!);
+    expect(breakHold(0, fast)!).toBeLessThan(breakHold(0.5, fast)!);
+  });
+
+  it("keeps broken pieces loose for a moment instead of snapping back at once", () => {
+    const body = run({ x: 120, y: 0, vx: 0, vy: 0 }, 1, undefined, LOOSE);
+    expect(body.x).toBeGreaterThan(70);
+  });
+
+  it("snaps a broken piece home faster than the calm return, with only a small overshoot because it was thrown", () => {
+    let lowest = 0;
+    const body = run({ x: 120, y: 0, vx: 0, vy: 0 }, 1.5, (b) => (lowest = Math.min(lowest, b.x)), SNAP);
+    expect(Math.abs(body.x)).toBeLessThan(2);
+    expect(lowest).toBeLessThan(0);
+    expect(lowest).toBeGreaterThan(-15);
   });
 });

@@ -10,16 +10,26 @@ export interface Vector {
   y: number;
 }
 
-const RESPONSE_SECONDS = 1.2;
-const DAMPING_RATIO = 1;
-const STIFFNESS = (2 * Math.PI / RESPONSE_SECONDS) ** 2;
-const DAMPING = (4 * Math.PI * DAMPING_RATIO) / RESPONSE_SECONDS;
+export interface Spring {
+  response: number;
+  damping: number;
+}
+
+export const CALM: Spring = { response: 1.2, damping: 1 };
+export const LOOSE: Spring = { response: 6, damping: 1 };
+export const SNAP: Spring = { response: 0.7, damping: 0.8 };
+
+export const BREAK_SPEED = 1100;
+const BREAK_HOLD_SECONDS = 0.35;
+const ZIP_SECONDS = 1.1;
 const BRUSH_GAIN = 14;
 const OUTWARD_SHARE = 0.35;
 
-export function settle(body: Body, dt: number, force: Vector): Body {
-  const vx = body.vx + (force.x - STIFFNESS * body.x - DAMPING * body.vx) * dt;
-  const vy = body.vy + (force.y - STIFFNESS * body.y - DAMPING * body.vy) * dt;
+export function settle(body: Body, dt: number, force: Vector, { response, damping }: Spring = CALM): Body {
+  const stiffness = (2 * Math.PI / response) ** 2;
+  const friction = (4 * Math.PI * damping) / response;
+  const vx = body.vx + (force.x - stiffness * body.x - friction * body.vx) * dt;
+  const vy = body.vy + (force.y - stiffness * body.y - friction * body.vy) * dt;
   return { x: body.x + vx * dt, y: body.y + vy * dt, vx, vy };
 }
 
@@ -35,4 +45,9 @@ export function brush(position: Vector, pointer: Vector, velocity: Vector, radiu
     x: falloff * (velocity.x + outward.x * speed * OUTWARD_SHARE),
     y: falloff * (velocity.y + outward.y * speed * OUTWARD_SHARE),
   };
+}
+
+export function breakHold(s: number, pointerSpeed: number): number | null {
+  if (pointerSpeed < BREAK_SPEED) return null;
+  return BREAK_HOLD_SECONDS + (s + 0.5) * ZIP_SECONDS;
 }
