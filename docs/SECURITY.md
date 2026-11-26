@@ -18,6 +18,12 @@
 | Hand-edited claims shown as facts | Web profiles | The web never says “verified by dna”; every profile reads “published by @user”; provenance labels are the publisher's claims |
 | LLM output corrupting data | Engine | Zod validation on all structured outputs; rules citing unknown sources are dropped; invalid output fails visibly |
 
+## Enforced in code (open source)
+
+- **Network allowlist:** every request goes through `src/lib/net/guarded-fetch.ts`. Only `GET` to `api.github.com`, `raw.githubusercontent.com` and `github.com/<user>.keys`, and `POST /v1/messages` to `api.anthropic.com`, are allowed; anything else throws. Publishing to `<user>/dna` will be added there as the single write, behind an explicit confirmation. The dev-only `DNA_AI=local` path runs Claude Code as a subprocess and is outside this guard; it is never shipped.
+- **Audit log:** the local command appends every request (method, host, path, bytes sent) to `~/.dna/audit.log`; never bodies or credentials.
+- **Preview before sending:** the exact prompt is shown and confirmed before any AI call; `--dry-run` prints it and sends nothing.
+
 ## GitHub access
 
 No GitHub App and no web sign-in. The local door uses the user's `gh` session. The SSH door reads public data unauthenticated or with our read-only token, and asks for a session-only device-flow token only at publish time. The web reads public `<user>/dna` repos, optionally with a read-only `GITHUB_TOKEN` for rate limits.

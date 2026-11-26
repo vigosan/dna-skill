@@ -19,6 +19,7 @@ Before writing Next.js code, read the matching page in `node_modules/next/dist/d
 - The Developer DNA (Zod schema in `src/features/developer-dna/schema.ts`) is the source of truth. Skills, cards, profiles and the fingerprint are projections of it.
 - Public surfaces only ever read `toPublicDNA(dna)`.
 - Deterministic detection before LLM. LLM output is always Zod-validated and must cite evidence ids.
+- Every network request goes through `guardedFetch` (`src/lib/net/guarded-fetch.ts`). Never call the global `fetch` for GitHub, Anthropic or anything else; widening the allowlist is a security change that needs a test and a SECURITY.md update.
 - `/@username` is a rewrite to `/u/[username]` (`@` folders are parallel routes in Next.js). Profiles are read from `<user>/dna` through `src/lib/profiles`.
 
 ## Design
