@@ -1,6 +1,8 @@
 # dna in the terminal: design
 
-Date: 2026-11-26 · Status: draft for approval (builder check done)
+Date: 2026-11-26 · Status: approved
+
+> **Update 2026-11-26: the SSH door is dropped.** dna runs only on the user's machine (`npx`), with their key; we run no server, pay for no AI calls and hold no tokens. Everything below about `ssh dna.vicent.io`, key identity, the device flow, cost caps and Fly.io no longer applies.
 
 ## Intent
 

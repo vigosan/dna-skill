@@ -7,19 +7,19 @@
 Three parts, no database and no web accounts:
 
 ```
-npx <package>  (dna, on the user's machine)          ssh dna.vicent.io  (same app, on our server)
-  user's ANTHROPIC_API_KEY, gh session                  our ANTHROPIC_API_KEY, key-matched identity
-  public + private repos, local agent files             public repos only
-  installs skills locally                               ends with an install command
-            │                                                   │
-            └──── engine: src/features/* (shared, framework-free) ─┘
+npx getdna  (dna, on the user's machine)
+  user's ANTHROPIC_API_KEY, gh session
+  public + private repos, local agent files
+  installs skills locally
+                                   │
+                  engine: src/features/* (framework-free)
                                    │
                         dna publish → github.com/<user>/dna   (public repo, topic dna-profile)
                                    │
                     web (Next.js on Vercel, dna.vicent.io) reads it: explain, search, recommend, profiles, cards
 ```
 
-- **Terminal app:** one Ink (React for the terminal) app with two doors. Locally, `npx` runs it with the user's key, private repos and local install. Over SSH, the server runs the same app per connection with our key and public data only.
+- **Terminal app:** one Ink (React for the terminal) app that `npx getdna` runs on the user's machine, with their key, their private repos and a local install. There is no server-side door: we never run analyses or pay for AI calls.
 - **Profiles live in each user's `<user>/dna` repo.** The user owns it, edits it and versions it with commits. The web only reads it and caches it.
 - **The web** explains dna, shows how to install and create a profile, and lets people search, get recommendations and view profiles with the animated helix and share cards.
 
@@ -29,13 +29,12 @@ npx <package>  (dna, on the user's machine)          ssh dna.vicent.io  (same ap
 |---|---|---|
 | Web | Next.js 16 (App Router, cacheComponents), React 19, TypeScript strict, Tailwind v4 | Follow bundled docs in `node_modules/next/dist/docs/` |
 | Terminal app | Ink + `@inkjs/ui`, bundled with `tsup`; binary `dna`, npm package name to be chosen | Node.js ≥ 22 |
-| SSH door | Node SSH server running the Ink app per session, on Fly.io (Vercel can't host SSH); SQLite on a volume for rate-limit counters and cache | |
 | Validation | Zod | |
-| GitHub | `fetch` to api.github.com / raw.githubusercontent.com; local door uses the user's `gh` token; web uses an optional read-only `GITHUB_TOKEN` | No Octokit, no GitHub App |
+| GitHub | `fetch` to api.github.com / raw.githubusercontent.com; the terminal app uses the user's `gh` token; web uses an optional read-only `GITHUB_TOKEN` | No Octokit, no GitHub App |
 | AI | Vercel AI SDK + Anthropic provider (Claude API) | Roles in `lib/ai/models.ts`; `DNA_AI=local` runs through Claude Code with a personal subscription for our own testing only |
 | Cards | `next/og` (Satori) | |
 | Tests | Vitest, Playwright | |
-| Hosting | Vercel (web), Fly.io (SSH), npm (CLI), GitHub (profiles) | |
+| Hosting | Vercel (web), npm (CLI), GitHub (profiles) | |
 
 ## Project structure
 
@@ -46,7 +45,6 @@ src/
   features/            framework-free domain: analysis engine, profiles (repo parsing), helix, archetypes, security, social-cards
   lib/                 I/O: github collection, profile sources (GitHub | directory), ai models
 cli/                   terminal app (planned)
-server/ssh/            SSH door (planned)
 scripts/               dev commands (dna:read, dna:seal)
 tests/                 e2e (Playwright), fixtures (recorded GitHub data, profile repos)
 ```
@@ -59,7 +57,7 @@ tests/                 e2e (Playwright), fixtures (recorded GitHub data, profile
 
 | Route | Purpose |
 |---|---|
-| `/` | What dna is, the commands (copy buttons, SSH host key), how to install and create a profile |
+| `/` | What dna is and the `npx getdna` command; a pre-launch teaser until the command ships |
 | `/@username` (`/u/[username]`) | Profile read from `<username>/dna`: “published by @username”, helix, archetype, skills, cards |
 | `/api/skills/[username]` | ZIP of the profile's `dna-skills/`, or `?skill=name` for one SKILL.md |
 | `/explore` | Search and recommendations (planned) |

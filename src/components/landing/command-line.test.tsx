@@ -13,9 +13,9 @@ describe("CommandLine", () => {
   it("copies the exact command, so it can be pasted into a terminal", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText");
-    render(<CommandLine comment="x" command="ssh dna.vicent.io" />);
+    render(<CommandLine comment="x" command="npx getdna" />);
     await user.click(screen.getByTestId("copy-command"));
-    expect(writeText).toHaveBeenCalledWith("ssh dna.vicent.io");
+    expect(writeText).toHaveBeenCalledWith("npx getdna");
     expect(screen.getByTestId("copy-command")).toHaveTextContent("copied");
   });
 

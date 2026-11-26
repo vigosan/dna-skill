@@ -19,12 +19,12 @@ Not a résumé generator, not a stats dashboard. The output is a useful artifact
 
 ## Core journey (MVP, terminal-first)
 
-1. Run `npx <package>` locally, or `ssh dna.vicent.io` with nothing to install.
-2. dna reads your GitHub (and, locally, your private repos and agent files), showing real progress.
+1. Run `npx getdna` on your machine.
+2. dna reads your GitHub (including your private repos and local agent files), showing real progress.
 3. A short interview (4–6 questions) settles what the evidence can't.
 4. See the result in the terminal: archetype + why, rules with their sources, the helix.
-5. Install your skills (locally) or copy the install command (SSH).
-6. Publish to your own `<user>/dna` repo; the web shows it at `/@username` with cards. On SSH, publishing is required to keep anything.
+5. Install your skills locally.
+6. Optionally publish to your own `<user>/dna` repo; the web shows it at `/@username` with cards.
 
 The web explains dna, shows how to install it and create a profile, and is where people search for each other and get recommendations. See the [design](./superpowers/specs/2026-11-26-dna-terminal-design.md).
 

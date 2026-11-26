@@ -38,7 +38,7 @@ Each stage reports its status to the terminal app, which shows that real status.
 
 ## A. Collection (GitHub, read-only)
 
-All calls go through `lib/github` with plain `fetch`. The local door uses the user's `gh` token (which also unlocks their private repos); the SSH door reads public data with our read-only token.
+All calls go through `lib/github` with plain `fetch`. The terminal app uses the user's `gh` token, which also unlocks their private repos.
 
 **A1. Repository selection**, one GraphQL query:
 - Profile metadata, owned repos plus repos contributed to (`contributionsCollection`, `repositoriesContributedTo`).

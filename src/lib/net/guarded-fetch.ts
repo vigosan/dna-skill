@@ -13,7 +13,6 @@ interface Options {
 const ALLOWED: { host: string; methods: string[]; path?: RegExp }[] = [
   { host: "api.github.com", methods: ["GET"] },
   { host: "raw.githubusercontent.com", methods: ["GET"] },
-  { host: "github.com", methods: ["GET"], path: /^\/[A-Za-z0-9-]+\.keys$/ },
   { host: "api.anthropic.com", methods: ["POST"], path: /^\/v1\/messages$/ },
 ];
 

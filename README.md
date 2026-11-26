@@ -8,7 +8,7 @@
 
 - **Web:** live. The landing page, plus profiles read from each user's public `github.com/<user>/dna` repo (first one: [@vigosan](https://dna.vicent.io/@vigosan)), with share cards.
 - **Engine:** in progress. `pnpm dna:read <user>` selects repos, detects technologies and extracts the rules you wrote for agents.
-- **`npx getdna` and `ssh dna.vicent.io`:** not live yet.
+- **`npx getdna`:** not live yet.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) and the [terminal-first design](docs/superpowers/specs/2026-11-26-dna-terminal-design.md).
 

@@ -25,3 +25,9 @@ test("the footer links to the privacy page from everywhere", async ({ page }) =>
   await page.goto("/@vigosan");
   await expect(page.getByTestId("footer-privacy")).toHaveAttribute("href", "/privacy");
 });
+
+test("only describes the local command, since dna has no server-side door", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByTestId("privacy-status")).toContainText("npx getdna");
+  await expect(page.locator("main")).not.toContainText(/ssh/i);
+});

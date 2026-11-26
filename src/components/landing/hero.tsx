@@ -33,9 +33,8 @@ export function Hero() {
           <p data-testid="commands-soon" className="font-mono text-xs text-muted">
             arriving in your terminal
           </p>
-          <div className="mt-4 space-y-2">
-            <CommandLine comment="from your machine" command="npx getdna" soon />
-            <CommandLine comment="nothing to install" command="ssh dna.vicent.io" soon />
+          <div className="mt-4">
+            <CommandLine comment="runs on your machine" command="npx getdna" soon />
           </div>
         </div>
       </div>

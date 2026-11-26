@@ -7,7 +7,6 @@ describe("guardedFetch", () => {
   it.each([
     ["GET", "https://api.github.com/users/vigosan/repos"],
     ["GET", "https://raw.githubusercontent.com/vigosan/dna/HEAD/developer-dna.json"],
-    ["GET", "https://github.com/vigosan.keys"],
     ["POST", "https://api.anthropic.com/v1/messages"],
   ])("allows %s %s, one of the few places dna is allowed to talk to", async (method, url) => {
     const fetch = ok();
@@ -19,6 +18,7 @@ describe("guardedFetch", () => {
     ["GET", "https://evil.example.com/collect"],
     ["GET", "https://api.github.com.evil.example.com/"],
     ["POST", "https://dna.vicent.io/telemetry"],
+    ["GET", "https://github.com/vigosan.keys"],
   ])("refuses %s %s, so nothing can leave the machine for anywhere else", async (method, url) => {
     const fetch = ok();
     await expect(guardedFetch({ fetch })(url, { method })).rejects.toThrow(/not allowed/);

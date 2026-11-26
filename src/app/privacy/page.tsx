@@ -71,7 +71,7 @@ export default function PrivacyPage() {
           .
         </p>
         <p data-testid="privacy-status" className="mt-6 max-w-[56ch] font-mono text-xs text-muted">
-          npx getdna and ssh dna.vicent.io are not live yet. This is how they are built: the linked code already enforces it, except publishing and the private-item review, which are designed (docs/SECURITY.md) and arrive with the command.
+          npx getdna is not live yet. This is how they are built: the linked code already enforces it, except publishing and the private-item review, which are designed (docs/SECURITY.md) and arrive with the command.
         </p>
 
         <ul className="mt-12 grid gap-x-16 border-t border-border sm:grid-cols-2">
@@ -89,14 +89,6 @@ export default function PrivacyPage() {
             </li>
           ))}
         </ul>
-
-        <section className="mt-16 max-w-[56ch]">
-          <h2 className="font-mono text-xs text-muted">ssh dna.vicent.io</h2>
-          <p className="mt-3 text-[15px] text-muted">
-            The SSH door runs on our server, so it only reads public GitHub data, uses our AI key and keeps no tokens. To include private
-            repositories or your local agent files, use npx getdna: it never leaves your machine.
-          </p>
-        </section>
       </main>
       <SiteFooter />
     </>
